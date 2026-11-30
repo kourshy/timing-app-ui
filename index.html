@@ -364,7 +364,10 @@
       <span><b>ساعت کار</b><small>ثبت و آمار تیم</small></span>
     </div>
     <nav id="side-nav" class="side-nav" aria-label="بخش‌ها"></nav>
-    <div class="side-foot"><p id="who-side" class="who" hidden></p></div>
+    <div class="side-foot">
+      <button id="btn-install-desk" class="btn-more" type="button" hidden style="margin-bottom:12px">نصب اپ</button>
+      <p id="who-side" class="who" hidden></p>
+    </div>
   </aside>
 
   <!-- نوار بالا: فقط موبایل -->
@@ -376,6 +379,7 @@
         <p id="who" class="who" hidden></p>
       </div>
     </div>
+    <button id="btn-install" class="btn-ghost" type="button" hidden>نصب اپ</button>
     <button id="btn-today" class="btn-ghost" type="button" hidden>برو به امروز</button>
   </header>
 
@@ -772,6 +776,53 @@
           setDashRange(d.from, d.to, dash.preset);
         }
         window.scrollTo(0, 0);
+      }
+
+      /* ---------- نصب اپ (PWA) ---------- */
+      var deferredInstall = null;
+
+      function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+
+      function isIOS() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+
+      function refreshInstallButtons() {
+        var show = !!deferredInstall && !isStandalone();
+        $('btn-install').hidden = !show;
+        $('btn-install-desk').hidden = !show;
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstall = e;
+        refreshInstallButtons();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstall = null;
+        refreshInstallButtons();
+        toast('اپ نصب شد');
+      });
+
+      function startInstall() {
+        if (isStandalone()) return;
+        if (deferredInstall) {
+          deferredInstall.prompt();
+          deferredInstall.userChoice.then(function (choice) {
+            deferredInstall = null;
+            refreshInstallButtons();
+            if (choice && choice.outcome === 'accepted') toast('اپ نصب شد');
+          });
+          return;
+        }
+        if (isIOS()) {
+          toast('در iPhone: دکمه‌ی Share ← Add to Home Screen');
+        } else {
+          toast('از منوی مرورگر، گزینه‌ی Install app یا Add to Home screen را انتخاب کنید');
+        }
       }
 
       /* ---------- ورود با گوگل ---------- */
@@ -2042,6 +2093,8 @@
         onSelectDay({ jy: key[0], jm: key[1], jd: key[2] });
       });
       $('btn-retry').addEventListener('click', function () { location.reload(); });
+      $('btn-install').addEventListener('click', startInstall);
+      $('btn-install-desk').addEventListener('click', startInstall);
 
       init();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

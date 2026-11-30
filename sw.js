@@ -1,7 +1,7 @@
 /* سرویس‌ورکر اپ «ساعت کار»:
    - پوسته‌ی اپ را برای بازشدن سریع (و نصب‌شدنی بودن) ذخیره می‌کند
    - درخواست‌های دیتا (به script.google.com) هرگز واسطه‌ای نمی‌شوند؛ همیشه شبکه */
-const CACHE = 'saatkare-shell-v1';
+const CACHE = 'saatkare-shell-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 
 self.addEventListener('install', (event) => {
