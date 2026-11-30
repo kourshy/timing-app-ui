@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ساعت کار">
+  <meta name="referrer" content="no-referrer">
+  <title>ساعت کار</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #f3f7fd;
+      --card: #ffffff;
+      --text: #0e1f3d;
+      --muted: #586b8a;
+      --faint: #98a8c1;
+      --line: #dde6f5;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --accent-soft: #e6eefc;
+      --danger: #d93025;
+      --danger-soft: #fdecea;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(16, 42, 89, .05), 0 10px 28px -20px rgba(16, 42, 89, .25);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: .45; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    svg.i { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* ---------- برند ---------- */
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo { display: inline-flex; width: 32px; height: 32px; flex: none; }
+    .logo svg { width: 100%; height: 100%; }
+    .brand b { display: block; font-size: 17px; font-weight: 800; line-height: 1.3; }
+    .brand small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .who { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50vw; }
+
+    /* نوار کناری فقط در دسکتاپ دیده می‌شود (پایین‌تر، در media query) */
+    .side { display: none; }
+
+    /* ---------- نوار بالای موبایل ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, .9);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .btn-ghost {
+      padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+      background: #fff; color: var(--accent); font-size: 14px; font-weight: 600; white-space: nowrap;
+    }
+
+    /* ---------- زبانه‌ها ---------- */
+    .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #e3ebf8; border-radius: 14px; }
+    .seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .seg button {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      height: 42px; border: none; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 600; font-size: 15px;
+    }
+    .seg button svg { display: none; }
+    .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(16, 42, 89, .14); }
+
+    /* ---------- صفحه و پنل‌ها ---------- */
+    .page { max-width: 640px; margin: 0 auto; padding: 12px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+    h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .desk-only { display: none !important; }
+
+    /* ---------- ثبت‌نام ---------- */
+    #view-onboard .panel { padding-top: 22px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
+    .field input {
+      width: 100%; height: 46px; padding: 0 12px;
+      border: 1px solid var(--line); border-radius: 12px; background: #f8faff; font: inherit; color: var(--text);
+    }
+    .field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: #fff; }
+    .fixed { height: 46px; padding: 0 12px; border-radius: 12px; background: var(--accent-soft); color: var(--text); line-height: 46px; text-align: end; overflow-wrap: anywhere; font-weight: 600; }
+    #view-onboard .hint { margin: 4px 0 16px; }
+    #view-onboard .btn-primary { display: block; width: 100%; }
+    #view-onboard .btn-more { margin-top: 10px; }
+
+    /* ---------- نوار تاریخ ---------- */
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .panel-head h2 { font-size: 15px; color: var(--muted); }
+    .datebar { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; }
+    .step {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%; min-height: 60px; border: 1px solid var(--line); background: #fff; border-radius: 14px; color: var(--text);
+    }
+    .step:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+    .step svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .date-label { border: none; border-radius: 14px; background: var(--accent-soft); color: var(--accent-strong); padding: 8px 12px; text-align: center; min-width: 0; }
+    #date-main { display: block; font-size: 18px; font-weight: 800; line-height: 1.4; }
+    #date-sub { display: block; font-size: 13px; opacity: .85; }
+
+    /* ---------- تقویم شمسی ---------- */
+    .calendar { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #f8faff; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .cal-head b { font-size: 15px; }
+    .cal-nav { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; border-radius: 10px; color: var(--text); }
+    .cal-nav:disabled { color: var(--faint); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .cal-dow { padding: 4px 0 6px; text-align: center; font-size: 12px; color: var(--muted); }
+    .cal-day { position: relative; width: 100%; aspect-ratio: 1; border: none; border-radius: 10px; background: transparent; font-size: 15px; color: var(--text); }
+    .cal-day:disabled { color: var(--faint); }
+    .cal-day:hover:not(:disabled) { background: var(--accent-soft); }
+    .cal-day.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .cal-day.sel { background: var(--accent); color: #fff; }
+    .cal-day.has::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); transform: translateX(-50%); }
+    .cal-day.sel.has::after { background: #fff; }
+
+    /* ---------- خلاصه ---------- */
+    .summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 14px 0 12px; padding: 8px 14px; border-radius: 12px; background: #f8faff; font-size: 15px;
+    }
+    #sum-range.quiet { color: var(--muted); }
+    #sum-dur { padding: 2px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+    /* ---------- فرم ---------- */
+    .times { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .time-field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "label input btn"; align-items: center; gap: 10px; }
+    .time-field label { grid-area: label; font-size: 15px; font-weight: 600; }
+    .time-field input {
+      grid-area: input; width: 100%; min-width: 0; height: 46px; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-size: 18px; direction: ltr; color: var(--text);
+    }
+    .time-field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .btn-now {
+      grid-area: btn; height: 46px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 12px;
+      background: #fff; color: var(--accent); font-weight: 700; white-space: nowrap;
+    }
+    .btn-now:active { background: var(--accent-soft); }
+    .notes textarea {
+      display: block; width: 100%; min-height: 84px; padding: 10px 12px; resize: vertical;
+      border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: var(--text);
+    }
+    .notes textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .notes { margin-top: 4px; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-primary { flex: 1; height: 48px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 700; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+    .btn-primary:active { filter: brightness(.94); }
+    .btn-danger { height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--danger); font-weight: 600; }
+    .btn-danger.confirm { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .status { min-height: 22px; margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+    .status.error { color: var(--danger); }
+    body.busy .actions button, body.busy #view-onboard button { pointer-events: none; opacity: .7; }
+
+    /* ---------- لیست روزها ---------- */
+    .days { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+    .days li { min-width: 0; }
+    .day {
+      display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 8px; border: none; border-radius: 10px;
+      border-bottom: 1px solid var(--line); background: transparent; text-align: start; color: var(--text);
+    }
+    .days li:last-child .day { border-bottom-color: transparent; }
+    .day:hover { background: var(--bg); }
+    .day.selected { background: var(--accent-soft); }
+    .d-wd { font-weight: 700; font-size: 14px; }
+    .d-wd.fri { color: var(--danger); }
+    .d-sub { font-size: 12px; color: var(--muted); }
+    .d-times { font-size: 14px; min-width: 0; }
+    .d-times.none { color: var(--faint); }
+    .d-tag { display: inline-block; margin-inline-start: 8px; padding: 0 8px; border-radius: 999px; background: #fff3cd; color: #7a5a00; font-size: 12px; }
+    .d-dur { min-width: 60px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 13px; font-weight: 700; text-align: center; }
+    .d-dur:empty { display: none; }
+    .btn-more { width: 100%; height: 42px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--accent); font-weight: 600; }
+
+    /* ---------- نوار ابزار آمار و داشبورد ---------- */
+    .toolbar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .btn-export {
+      display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap;
+    }
+    .btn-export:hover:not(:disabled) { background: var(--accent-strong); }
+    .btn-export.outline { background: #fff; color: var(--accent); }
+    .btn-export.outline:hover:not(:disabled) { background: var(--accent-soft); }
+    .toolbar-controls { display: grid; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+    .range button { height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; }
+    .range span { color: var(--muted); font-size: 14px; }
+
+    /* ---------- شبکه‌ی نمودارها ---------- */
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .grid.busy { opacity: .5; pointer-events: none; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kpi { padding: 12px 14px; border-radius: 12px; background: #f8faff; min-width: 0; }
+    .kpi b { display: block; font-size: 18px; line-height: 1.5; color: var(--accent-strong); overflow-wrap: anywhere; }
+    .kpi span { font-size: 13px; color: var(--muted); }
+    .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+    .chart-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+    .mini-seg { display: flex; gap: 2px; padding: 2px; background: #eef3fb; border-radius: 8px; }
+    .mini-seg button { height: 26px; padding: 0 10px; border: none; border-radius: 6px; background: transparent; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .mini-seg button.on { background: #fff; color: var(--accent); }
+    .chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chart-scroll.fit { overflow-x: hidden; }
+    .cols { display: flex; align-items: stretch; gap: 6px; min-width: 100%; }
+    .cols.compact { gap: 3px; }
+    .cols.spaced { padding: 0 30px; }
+    .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; border: none; background: transparent; padding: 0; color: var(--text); }
+    .cols.dense .col { flex: 0 0 22px; }
+    .cols.dense.wide .col { flex-basis: 50px; }
+    .col-val { height: 18px; font-size: 11px; color: var(--muted); text-align: center; }
+    .col-bar { height: 150px; display: flex; align-items: flex-end; }
+    .col-fill { width: 100%; min-height: 3px; border-radius: 6px 6px 2px 2px; background: var(--accent); }
+    .col.zero .col-fill { background: var(--line); }
+    .col:hover .col-fill { background: var(--accent-strong); }
+    .col-label { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; }
+    .col-label.hide { visibility: hidden; }
+    .cols.compact .col-label { font-size: 10px; letter-spacing: -.2px; }
+    .chart-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+    .hbars { display: grid; gap: 8px; }
+    .hbar { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+    .hbar.wide { grid-template-columns: 104px minmax(0, 1fr) auto; }
+    .hbar-label { font-size: 14px; overflow-wrap: anywhere; }
+    .hbar-track { height: 14px; border-radius: 7px; background: #eef3fb; overflow: hidden; }
+    .hbar-fill { height: 100%; min-width: 0; border-radius: 7px; background: var(--accent); }
+    .hbar-val { min-width: 72px; font-size: 14px; font-weight: 600; text-align: end; }
+    .line { display: block; width: 100%; height: auto; }
+    .line-area { fill: var(--accent-soft); stroke: none; }
+    .line-stroke { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .line-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-item i { width: 10px; height: 10px; border-radius: 50%; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tbl th, .tbl td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+    .tbl th { font-size: 12px; font-weight: 600; color: var(--muted); white-space: normal; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl th:first-child, .tbl td:first-child { text-align: start; }
+    .members td:first-child { white-space: normal; min-width: 96px; }
+    .members tbody tr { cursor: pointer; }
+    .members tbody tr:hover { background: var(--bg); }
+    .members tr.sel { background: var(--accent-soft); }
+    .follow { display: flex; flex-wrap: wrap; gap: 8px; }
+    .follow span { padding: 6px 12px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); font-size: 14px; font-weight: 600; }
+    .empty { padding: 28px 0; text-align: center; color: var(--muted); }
+    .empty.tight { padding: 10px 0; }
+    .error-box { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+
+    /* ---------- پیام‌ها ---------- */
+    .toast {
+      position: fixed; z-index: 9; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%;
+      max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 999px;
+      background: #0e1f3d; color: #fff; font-size: 14px;
+      opacity: 0; pointer-events: none; transform: translate(-50%, 16px);
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .fatal {
+      position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; padding: 24px;
+      text-align: center; background: var(--bg);
+    }
+    .fatal p { margin: 0; color: var(--muted); }
+    body.loading main, body.loading .topbar { pointer-events: none; opacity: .6; }
+
+    /* =====================================================================
+       دسکتاپ: نوار کناری، صفحه‌ی پهن، چیدمان دوستونه و شبکه‌ی نمودارها
+       ===================================================================== */
+    @media (min-width: 1024px) {
+      body { display: grid; grid-template-columns: 268px minmax(0, 1fr); }
+      .topbar { display: none; }
+      .desk-only { display: inline-flex !important; }
+      .side {
+        display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+        padding: 24px 16px 20px; background: var(--card); border-inline-end: 1px solid var(--line);
+      }
+      .side .brand { padding: 0 8px 22px; }
+      .side .brand b { font-size: 19px; }
+      .side .logo { width: 36px; height: 36px; }
+      .side-nav { display: flex; flex-direction: column; gap: 4px; }
+      .side-nav .seg { display: flex; flex-direction: column; gap: 4px; padding: 0; background: transparent; border-radius: 0; }
+      .side-nav .seg button {
+        justify-content: flex-start; height: 46px; padding: 0 14px; border-radius: 12px;
+        font-size: 15px; font-weight: 600; color: var(--muted);
+      }
+      .side-nav .seg button svg { display: block; }
+      .side-nav .seg button:hover:not(.on) { background: var(--bg); }
+      .side-nav .seg button.on { background: var(--accent-soft); color: var(--accent-strong); box-shadow: none; font-weight: 700; }
+      .side-foot { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--line); }
+      .side-foot .who { max-width: none; font-size: 13px; white-space: normal; }
+      .side-foot .who b { display: block; font-size: 14px; color: var(--text); }
+      body.onboarding .side-nav, body.onboarding .side-foot { visibility: hidden; }
+
+      .page { max-width: 1320px; width: 100%; padding: 28px 36px 56px; gap: 20px; align-content: start; }
+      .view { gap: 20px; }
+      .panel { padding: 22px 24px; border-radius: 18px; }
+      h2 { font-size: 18px; }
+
+      /* ثبت ساعت: فرم سمت راست (چسبان) و لیست روزها با دو ستون کنارش */
+      #view-log { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; }
+      #view-log .day { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 8px; padding: 9px 8px; }
+      #view-log .d-times { font-size: 13px; white-space: nowrap; }
+      #view-log .d-wd { font-size: 13px; }
+      #view-log .form-panel { position: sticky; top: 28px; }
+      #view-log .days { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+      #view-onboard { max-width: 520px; width: 100%; margin: 7vh auto 0; }
+
+      /* نوار ابزار: عنوان و دکمه در یک ردیف، میان‌برها و بازه در ردیف بعد */
+      .toolbar-head { align-items: center; margin-bottom: 14px; }
+      .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+      .toolbar-controls .range { grid-template-columns: none; display: flex; gap: 8px; margin-inline-start: auto; }
+      .range button { padding: 0 16px; }
+
+      /* شبکه‌ی نمودارها */
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+      .grid > .wide { grid-column: 1 / -1; }
+      .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+      .kpi { padding: 16px 18px; border-radius: 16px; }
+      .kpi b { font-size: 22px; }
+      .col-bar { height: 190px; }
+      .hbar-track { height: 16px; }
+    }
+    @media (min-width: 1024px) and (max-width: 1279px) {
+      .page { padding: 24px 24px 48px; }
+      #view-log { grid-template-columns: minmax(0, 372px) minmax(0, 1fr); }
+      #view-log .days { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* موبایل: فرمِ دو فیلد در صفحه‌های پهن‌تر (تبلت افقی) دوستونه می‌شود */
+    @media (min-width: 560px) and (max-width: 1023px) {
+      .times { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .time-field { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "input btn"; row-gap: 6px; }
+    }
+  </style>
+</head>
+<body class="loading">
+  <!-- نوار کناری: فقط دسکتاپ -->
+  <aside class="side" aria-label="ناوبری">
+    <div class="brand">
+      <span class="logo" data-logo></span>
+      <span><b>ساعت کار</b><small>ثبت و آمار تیم</small></span>
+    </div>
+    <nav id="side-nav" class="side-nav" aria-label="بخش‌ها"></nav>
+    <div class="side-foot"><p id="who-side" class="who" hidden></p></div>
+  </aside>
+
+  <!-- نوار بالا: فقط موبایل -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" data-logo></span>
+      <div>
+        <h1 style="margin:0;font-size:17px;font-weight:800;line-height:1.3">ساعت کار</h1>
+        <p id="who" class="who" hidden></p>
+      </div>
+    </div>
+    <button id="btn-today" class="btn-ghost" type="button" hidden>برو به امروز</button>
+  </header>
+
+  <main class="page" id="page">
+    <div id="seg" class="seg" role="tablist" aria-label="بخش‌ها">
+      <button id="tab-log" class="on" type="button" role="tab" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>ثبت ساعت</button>
+      <button id="tab-stats" type="button" role="tab" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-6"/></svg>آمار</button>
+      <button id="tab-dash" type="button" role="tab" aria-selected="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/></svg>داشبورد</button>
+    </div>
+
+    <!-- ثبت‌نام / تکمیل اطلاعات -->
+    <section class="view" id="view-signin" hidden>
+      <div class="panel">
+        <h2>ورود به ساعت کار</h2>
+        <p class="hint">برای ادامه، با حساب Google خودتان (Gmail شخصی) وارد شوید.</p>
+        <p id="si-error" class="error-box" hidden></p>
+        <div id=si-button style="display:flex;justify-content:center;padding:8px 0 4px"></div>
+        <button id="si-retry" class="btn-more" type="button" hidden>تلاش دوباره</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-onboard" hidden>
+      <div class="panel">
+        <h2 id="ob-title">خوش آمدید</h2>
+        <p id="ob-hint" class="hint">برای شروع، فقط نام و سمت‌تان را وارد کنید.</p>
+        <div class="field">
+          <label for="ob-name">نام و نام خانوادگی</label>
+          <input type="text" id="ob-name" autocomplete="name" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="ob-position">سمت</label>
+          <input type="text" id="ob-position" autocomplete="organization-title" placeholder="اختیاری" maxlength="60">
+        </div>
+        <div class="field" id="ob-code-row" hidden>
+          <label for="ob-code">کد تیم</label>
+          <input type="text" id="ob-code" autocomplete="off" placeholder="از مدیر تیم بپرسید" maxlength="100">
+        </div>
+        <p id="ob-error" class="error-box" hidden></p>
+        <button id="ob-start" class="btn-primary" type="button">شروع</button>
+        <button id="ob-retry" class="btn-more" type="button" hidden>تلاش دوباره</button>
+      </div>
+    </section>
+
+    <!-- ثبت ساعت -->
+    <section class="view" id="view-log" role="tabpanel" aria-labelledby="tab-log">
+      <div class="panel form-panel">
+        <div class="panel-head">
+          <h2 id="log-title">ثبت روزانه</h2>
+          <button id="btn-today-desk" class="btn-ghost desk-only" type="button" hidden>برو به امروز</button>
+        </div>
+        <div class="datebar">
+          <button id="btn-prev" class="step" type="button" aria-label="روز قبل">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button id="btn-date" class="date-label" type="button" aria-haspopup="dialog">
+            <span id="date-main">در حال بارگذاری…</span>
+            <span id="date-sub"></span>
+          </button>
+          <button id="btn-next" class="step" type="button" aria-label="روز بعد">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+        </div>
+        <div id="cal-log" class="calendar" role="dialog" aria-label="انتخاب تاریخ" hidden></div>
+
+        <div class="summary">
+          <span id="sum-range" class="quiet">ساعتی ثبت نشده</span>
+          <span id="sum-dur" hidden></span>
+        </div>
+
+        <div class="times">
+          <div class="time-field">
+            <label for="in-start">شروع</label>
+            <input type="time" id="in-start">
+            <button class="btn-now" type="button" data-target="in-start">الان</button>
+          </div>
+          <div class="time-field">
+            <label for="in-end">اتمام</label>
+            <input type="time" id="in-end">
+            <button class="btn-now" type="button" data-target="in-end">الان</button>
+          </div>
+        </div>
+
+        <div class="field notes">
+          <label for="in-notes">اقدامات انجام شده</label>
+          <textarea id="in-notes" rows="3" placeholder="اختیاری" maxlength="4000"></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="btn-save" class="btn-primary" type="button">ذخیره</button>
+          <button id="btn-delete" class="btn-danger" type="button" hidden>حذف</button>
+        </div>
+        <p id="form-status" class="status" aria-live="polite"></p>
+      </div>
+
+      <div class="panel list-panel">
+        <div class="panel-head">
+          <h2>روزهای اخیر</h2>
+        </div>
+        <ul id="days" class="days"></ul>
+        <button id="btn-more" class="btn-more" type="button">نمایش بیشتر</button>
+      </div>
+    </section>
+
+    <!-- آمار -->
+    <section class="view" id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+      <div class="panel toolbar">
+        <div class="toolbar-head">
+          <div>
+            <h2>آمار کارکرد من</h2>
+            <p id="stats-sub" class="hint"></p>
+          </div>
+          <button id="btn-export" class="btn-export" type="button">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>خروجی اکسل
+          </button>
+        </div>
+        <div class="toolbar-controls">
+          <div id="chips" class="chips"></div>
+          <div class="range">
+            <button id="range-from" type="button"></button>
+            <span>تا</span>
+            <button id="range-to" type="button"></button>
+          </div>
+        </div>
+        <div id="cal-stats" class="calendar" role="dialog" aria-label="انتخاب تاریخ" hidden></div>
+      </div>
+      <div id="stats-body" class="grid"></div>
+    </section>
+
+    <!-- داشبورد تیم (فقط مدیر) -->
+    <section class="view" id="view-dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
+      <div class="panel toolbar">
+        <div class="toolbar-head">
+          <div>
+            <h2>داشبورد تیم</h2>
+            <p id="dash-sub" class="hint"></p>
+          </div>
+        </div>
+        <div class="toolbar-controls">
+          <div id="dash-chips" class="chips"></div>
+          <div class="range">
+            <button id="dash-from" type="button"></button>
+            <span>تا</span>
+            <button id="dash-to" type="button"></button>
+          </div>
+        </div>
+        <div id="cal-dash" class="calendar" role="dialog" aria-label="انتخاب تاریخ" hidden></div>
+      </div>
+      <div id="dash-body" class="grid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="fatal" class="fatal" hidden>
+    <span class="logo" data-logo style="width:56px;height:56px"></span>
+    <b>ارتباط برقرار نشد</b>
+    <p>این صفحه را دوباره باز کنید و مطمئن شوید به اینترنت وصل هستید.</p>
+    <button id="btn-retry" class="btn-ghost" type="button">تلاش دوباره</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PAGE_SIZE = 14; // «نمایش بیشتر» در لیست روزها
+      var FRI = 5;        // نمایه‌ی جمعه
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* ---------- آیکون اپ: ساعت سفید روی کاشی آبی ---------- */
+      var LOGO = '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8ef7"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>' +
+        '<rect width="128" height="128" rx="32" fill="url(#lg)"/>' +
+        '<circle cx="64" cy="64" r="35" fill="none" stroke="#fff" stroke-width="9"/>' +
+        '<path d="M64 41v23l16 10" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>';
+
+      /* ---------- تقویم جلالی (همان الگوریتم code.gs) ---------- */
+      function div(a, b) { return Math.trunc(a / b); }
+      function mod(a, b) { return a - Math.trunc(a / b) * b; }
+
+      function g2d(gy, gm, gd) {
+        var d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+          + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+        return d - div(div(gy + div(gm - 8, 6) + 100100, 100) * 3, 4) + 752;
+      }
+
+      function d2g(jdn) {
+        var j = 4 * jdn + 139361631;
+        j += div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+        var i = div(mod(j, 1461), 4) * 5 + 308;
+        var gm = mod(div(i, 153), 12) + 1;
+        return { gy: div(j, 1461) - 100100 + div(8 - gm, 6), gm: gm, gd: div(mod(i, 153), 5) + 1 };
+      }
+
+      function jalCal(jy, withoutLeap) {
+        var breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
+          1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+        var gy = jy + 621;
+        var leapJ = -14;
+        var jp = breaks[0];
+        var jump = 0;
+        var n = 0;
+        if (jy < jp || jy >= breaks[breaks.length - 1]) throw new Error('Invalid year ' + jy);
+
+        for (var i = 1; i < breaks.length; i++) {
+          jump = breaks[i] - jp;
+          if (jy < breaks[i]) break;
+          leapJ += div(jump, 33) * 8 + div(mod(jump, 33), 4);
+          jp = breaks[i];
+        }
+        n = jy - jp;
+
+        leapJ += div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+        if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+
+        var leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+        var march = 20 + leapJ - leapG;
+        if (withoutLeap) return { gy: gy, march: march };
+
+        if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+        var leap = mod(mod(n + 1, 33) - 1, 4);
+        if (leap === -1) leap = 4;
+        return { leap: leap, gy: gy, march: march };
+      }
+
+      function j2d(jy, jm, jd) {
+        var r = jalCal(jy, true);
+        return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+      }
+
+      function d2j(jdn) {
+        var g = d2g(jdn);
+        var jy = g.gy - 621;
+        var r = jalCal(jy, false);
+        var k = jdn - g2d(g.gy, 3, r.march);
+        if (k >= 0) {
+          if (k <= 185) return { jy: jy, jm: 1 + div(k, 31), jd: mod(k, 31) + 1 };
+          k -= 186;
+        } else {
+          jy -= 1;
+          k += 179;
+          if (r.leap === 1) k += 1;
+        }
+        return { jy: jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 };
+      }
+
+      function monthLength(jy, jm) {
+        if (jm <= 6) return 31;
+        if (jm <= 11) return 30;
+        return jalCal(jy, false).leap === 0 ? 30 : 29;
+      }
+
+      /* ---------- ابزارها ---------- */
+      var WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+      var MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+      var DOW = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']; // از شنبه
+      var WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];      // شنبه … جمعه
+      var START_BUCKETS = ['تا ۸', '۸ تا ۹', '۹ تا ۱۰', '۱۰ تا ۱۱', 'بعد از ۱۱'];
+      var FA = '۰۱۲۳۴۵۶۷۸۹';
+      var COLORS = ['#2563eb', '#0ea5e9', '#7c3aed', '#0d9488', '#e11d48', '#d97706', '#64748b', '#65a30d'];
+
+      function $(id) { return document.getElementById(id); }
+      function fa(value) { return String(value).replace(/\d/g, function (d) { return FA[d]; }); }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function keyOf(d) { return pad(d.jy) + '/' + pad(d.jm) + '/' + pad(d.jd); }
+      function num(d) { return d.jy * 10000 + d.jm * 100 + d.jd; }
+      function jdnOf(d) { return j2d(d.jy, d.jm, d.jd); }
+      function weekday(d) { return mod(jdnOf(d) + 1, 7); } // 0 = یکشنبه … 6 = شنبه
+      function weekStart(d) { return d2j(jdnOf(d) - mod(weekday(d) + 1, 7)); } // شنبه‌ی همان هفته
+      function addDays(d, n) { return d2j(jdnOf(d) + n); }
+      function longDate(d) { return fa(d.jd) + ' ' + MONTHS[d.jm - 1] + ' ' + fa(d.jy); }
+      function toMin(t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }
+      function workedMinutes(start, end) { return mod(toMin(end) - toMin(start), 1440); }
+      function sum(list, pick) { return list.reduce(function (a, x) { return a + pick(x); }, 0); }
+
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text) node.textContent = text;
+        return node;
+      }
+
+      function minsText(mins) {
+        var h = Math.floor(mins / 60);
+        var m = Math.round(mins % 60);
+        if (h && m) return fa(h) + ' ساعت و ' + fa(m) + ' دقیقه';
+        return h ? fa(h) + ' ساعت' : fa(m) + ' دقیقه';
+      }
+
+      function fmtHM(mins) { return fa(Math.floor(mins / 60)) + ':' + fa(pad(Math.round(mins) % 60)); }
+
+      function durationText(start, end) { return minsText(workedMinutes(start, end)); }
+
+      function compactDuration(start, end) { return fmtHM(workedMinutes(start, end)); }
+
+      /* ---------- وضعیت ---------- */
+      var me = null;            // عضوِ واردشده: {name, position, role, email}
+      var today = null;         // امروز به وقت تهران، از سمت سرور
+      var sel = null;           // تاریخ انتخاب‌شده
+      var view = 'log';         // زبانه‌ی فعلی
+      var entries = new Map();  // کلید تاریخ -> روزِ ثبت‌شده (کل تاریخچه)
+      var drafts = new Map();   // کلید تاریخ -> مقادیر فرمِ ذخیره‌نشده
+      var session = { idToken: sessionStorage.getItem('idToken') || '', needsCode: false, signedIn: false };
+      var APP = window.APP_CONFIG || {};
+      var confirmTimer = null;
+      var toastTimer = null;
+      var calendars = [];       // تقویم‌های بازشونده (ثبت، آمار، داشبورد)
+      var listCount = window.matchMedia && window.matchMedia('(min-width: 1024px)').matches ? 28 : 14;
+      var dayCache = [];        // تاریخ‌های لیست (از امروز به عقب)؛ تبدیل تقویم فقط یک بار انجام می‌شود
+
+      var inStart = $('in-start');
+      var inEnd = $('in-end');
+      var inNotes = $('in-notes');
+      var btnDelete = $('btn-delete');
+      var btnSave = $('btn-save');
+
+      /* ---------- چیدمان: زبانه‌ها در موبایل بالای صفحه و در دسکتاپ در نوار کناری ---------- */
+      var page = $('page');
+      var seg = $('seg');
+      var sideNav = $('side-nav');
+      var mqDesktop = window.matchMedia('(min-width: 1024px)');
+      function placeSeg() {
+        if (mqDesktop.matches) { if (seg.parentNode !== sideNav) sideNav.appendChild(seg); }
+        else if (seg.parentNode !== page) page.insertBefore(seg, page.firstChild);
+      }
+      if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', placeSeg);
+      else if (mqDesktop.addListener) mqDesktop.addListener(placeSeg);
+      placeSeg();
+
+      /* ---------- ارتباط با سرور: هر درخواست با نشانه‌ی ورود با گوگل امضا می‌شود ---------- */
+      function api(body) {
+        if (!APP.backendUrl) return Promise.reject(new Error('no-backend-url'));
+        return fetch(APP.backendUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // درخواستِ ساده: بدون preflight
+          body: JSON.stringify(Object.assign({ idToken: session.idToken }, body)),
+        }).then(function (res) {
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.json();
+        });
+      }
+
+      var ACTIONS = { getInit: 'bootstrap', getDashboard: 'dashboard', getMemberEntries: 'memberEntries' };
+      function server(fn, arg) { // نام تابع → action؛ آرگومان در سطح بدنه
+        return api(Object.assign({}, arg || {}, { action: ACTIONS[fn] || fn }))
+          .then(function (res) {
+            if (res && res.error === 'unauthorized') { // نشانه منقضی/نامعتبر: ورود دوباره
+              clearSession();
+              showSignIn('نشست شما منقضی شده است؛ دوباره وارد شوید.');
+              return { unauthorized: true };
+            }
+            return res;
+          });
+      }
+
+      /* ---------- پیام‌ها ---------- */
+      function toast(message) {
+        var node = $('toast');
+        node.textContent = message;
+        node.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { node.classList.remove('show'); }, 2600);
+      }
+
+      function setStatus(node, message, isError) {
+        node.textContent = message || '';
+        node.classList.toggle('error', !!isError);
+      }
+
+      function setBusy(on) {
+        document.body.classList.toggle('busy', on);
+        btnSave.textContent = on ? 'در حال ذخیره…' : 'ذخیره';
+      }
+
+      /* ---------- زبانه‌ها ---------- */
+      function showTab(name) {
+        view = name;
+        $('view-log').hidden = name !== 'log';
+        $('view-stats').hidden = name !== 'stats';
+        $('view-dash').hidden = name !== 'dash';
+        ['log', 'stats', 'dash'].forEach(function (n) {
+          var on = n === name;
+          $('tab-' + n).classList.toggle('on', on);
+          $('tab-' + n).setAttribute('aria-selected', on);
+        });
+        calendars.forEach(function (cal) { cal.close(); });
+        renderTodayButtons();
+        if (name === 'stats') {
+          var r = stat.preset === 'custom' ? { from: stat.from, to: stat.to } : presetRange(stat.preset);
+          setRange(r.from, r.to, stat.preset);
+        }
+        if (name === 'dash') {
+          var d = dash.preset === 'custom' ? { from: dash.from, to: dash.to } : presetRange(dash.preset);
+          setDashRange(d.from, d.to, dash.preset);
+        }
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- ورود با گوگل ---------- */
+      function clearSession() {
+        session.idToken = '';
+        sessionStorage.removeItem('idToken');
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          try { window.google.accounts.id.disableAutoSelect(); } catch (err) { /* بی‌اهمیت */ }
+        }
+      }
+
+      function loadGsi(cb) {
+        if (window.google && window.google.accounts && window.google.accounts.id) { cb(); return; }
+        window.__gsiCbs = window.__gsiCbs || [];
+        window.__gsiCbs.push(cb);
+        if (!document.getElementById('gsi-loader')) {
+          var s = document.createElement('script');
+          s.id = 'gsi-loader';
+          s.src = 'https://accounts.google.com/gsi/client';
+          s.async = true;
+          s.onload = function () { (window.__gsiCbs || []).forEach(function (f) { f(); }); window.__gsiCbs = []; };
+          document.head.appendChild(s);
+        }
+      }
+
+      // نمای ورود: اگر پیکربندی ناقص باشد پیام راهنما می‌دهد؛ وگرنه دکمه‌ی رسمی گوگل را می‌گذارد
+      function showSignIn(setupMessage) {
+        session.signedIn = false;
+        ['view-onboard', 'view-log', 'view-stats', 'view-dash'].forEach(function (id) { $(id).hidden = true; });
+        seg.hidden = true;
+        $('btn-today').hidden = true;
+        $('view-signin').hidden = false;
+        var err = $('si-error');
+        err.hidden = false;
+        if (!APP.backendUrl) {
+          err.textContent = 'این صفحه هنوز به سرور وصل نشده است؛ مدیر باید backendUrl را در config.js پر کند.';
+          $('si-button').innerHTML = '';
+          $('si-retry').hidden = false;
+          return;
+        }
+        if (!APP.googleClientId) {
+          err.textContent = 'شناسه‌ی ورود با گوگل (googleClientId) در config.js خالی است؛ مدیر باید آن را تنظیم کند.';
+          $('si-button').innerHTML = '';
+          $('si-retry').hidden = false;
+          return;
+        }
+        err.hidden = !!setupMessage;
+        if (setupMessage) err.textContent = setupMessage;
+        $('si-retry').hidden = true;
+        loadGsi(function () {
+          window.google.accounts.id.initialize({
+            client_id: APP.googleClientId,
+            callback: onCredential,
+            auto_select: true,
+            use_fedcm_for_prompt: true,
+          });
+          $('si-button').innerHTML = '';
+          window.google.accounts.id.renderButton($('si-button'), {
+            theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'fa', width: 300,
+          });
+          window.google.accounts.id.prompt(); // ورود بی‌صدا اگر نشست گوگل باز است
+        });
+      }
+
+      function onCredential(resp) {
+        session.idToken = resp.credential;
+        sessionStorage.setItem('idToken', resp.credential);
+        bootstrap();
+      }
+
+      function signOut() {
+        clearSession();
+        showSignIn();
+      }
+
+      // نام و سمت در نوار بالا (موبایل) و نوار کناری (دسکتاپ)
+      function setWho() {
+        var text = me ? (me.name + (me.position ? ' — ' + me.position : '')) : '';
+        $('who').textContent = text;
+        $('who').hidden = !text;
+        $('who-side').innerHTML = '';
+        if (me) {
+          $('who-side').hidden = false;
+          $('who-side').appendChild(el('b', null, me.name));
+          $('who-side').appendChild(document.createTextNode(me.position || 'عضو تیم'));
+        } else {
+          $('who-side').hidden = true;
+        }
+      }
+
+      /* ---------- فرم تکمیل اطلاعات (نام و سمت) ---------- */
+      function showOnboarding() {
+        document.body.classList.add('onboarding');
+        ['view-signin', 'view-log', 'view-stats', 'view-dash'].forEach(function (id) { $(id).hidden = true; });
+        $('view-onboard').hidden = false;
+        seg.hidden = true;
+        $('btn-today').hidden = true;
+        var hasName = !!(me && me.name);
+        $('ob-title').textContent = hasName ? 'تکمیل اطلاعات' : 'خوش آمدید';
+        $('ob-hint').textContent = 'ایمیل شما از حساب Google شما تأیید شد' + (me && me.email ? ' (' + me.email + ')' : '') + '. فقط نام و سمت‌تان را وارد کنید.';
+        $('ob-code-row').hidden = !session.needsCode;
+        $('ob-name').value = hasName ? me.name : '';
+        $('ob-position').value = hasName ? me.position : '';
+        $('ob-error').hidden = true;
+        window.scrollTo(0, 0);
+      }
+
+      function onboardStart() {
+        var name = $('ob-name').value.trim();
+        if (!name) { $('ob-error').hidden = false; $('ob-error').textContent = 'نام و نام خانوادگی را وارد کنید.'; return; }
+        $('ob-error').hidden = true;
+        var btn = $('ob-start');
+        btn.disabled = true;
+        btn.textContent = 'در حال ثبت…';
+        server('registerMember', { name: name, position: $('ob-position').value.trim(), code: $('ob-code').value })
+          .then(function (res) {
+            btn.disabled = false;
+            btn.textContent = 'شروع';
+            if (res.unauthorized) { signOut(); return; }
+            if (!res.ok) { $('ob-error').hidden = false; $('ob-error').textContent = res.error || 'ثبت‌نام انجام نشد.'; return; }
+            startApp(res);
+          })
+          .catch(function () {
+            btn.disabled = false;
+            btn.textContent = 'شروع';
+            $('ob-error').hidden = false;
+            $('ob-error').textContent = 'ثبت‌نام انجام نشد. دوباره تلاش کنید.';
+          });
+      }
+      /* ---------- شروع ---------- */
+      function setEntries(list) {
+        entries = new Map();
+        (list || []).forEach(function (d) { entries.set(d.key, d); });
+      }
+
+      function startApp(res) {
+        me = res.member;
+        today = res.today || today;
+        dayCache = [today];
+        setEntries(res.entries);
+        document.body.classList.remove('onboarding');
+        $('view-onboard').hidden = true;
+        $('view-signin').hidden = true;
+        seg.hidden = false;
+        setWho();
+        $('tab-dash').hidden = me.role !== 'manager';
+        seg.classList.toggle('three', me.role === 'manager');
+        if (view === 'dash' && me.role !== 'manager') view = 'log';
+        sel = today;
+        renderDate();
+        renderForm();
+        renderList();
+        showTab(view === 'stats' || view === 'dash' ? view : 'log');
+      }
+
+      function bootstrap() {
+        document.body.classList.add('loading');
+        api({ action: 'bootstrap' })
+          .then(function (res) {
+            document.body.classList.remove('loading');
+            if (res && res.error === 'unauthorized') { clearSession(); showSignIn('نشست شما منقضی شده است؛ دوباره وارد شوید.'); return; }
+            if (!res || !res.ok) { showSignIn((res && res.error) || 'ارتباط برقرار نشد.'); return; }
+            today = res.today;
+            session.needsCode = !!res.needsCode;
+            me = res.member;
+            setEntries(res.entries);
+            if (!me.name) { // مدیر از ادیتور ثبت شده ولی هنوز نامش را وارد نکرده
+              setWho();
+              showOnboarding();
+              return;
+            }
+            startApp(res);
+          })
+          .catch(function (err) {
+            window.__bootErr = String((err && err.stack) || err); // برای اشکال‌زدایی در کنسول
+            document.body.classList.remove('loading');
+            $('fatal').hidden = false;
+          });
+      }
+
+      function init() {
+        if (!APP.backendUrl || !APP.googleClientId) {
+          document.body.classList.remove('loading');
+          showSignIn();
+          return;
+        }
+        if (session.idToken) bootstrap();
+        else { document.body.classList.remove('loading'); showSignIn(); }
+      }
+
+      /* ---------- فرم ثبت ---------- */      /* ---------- فرم ثبت ---------- */
+      function renderDate() {
+        $('date-main').textContent = WEEKDAYS[weekday(sel)] + ' ' + fa(sel.jd) + ' ' + MONTHS[sel.jm - 1] + ' ' + fa(sel.jy);
+        var isToday = num(sel) === num(today);
+        var label = isToday ? 'امروز' : keyOf(sel) === keyOf(addDays(today, -1)) ? 'دیروز' : '';
+        $('date-sub').textContent = (label ? label + ' · ' : '') + fa(keyOf(sel));
+        $('btn-next').disabled = num(sel) >= num(today);
+        renderTodayButtons(isToday);
+      }
+
+      // دکمه‌ی «برو به امروز» فقط در زبانه‌ی ثبت و وقتی روز انتخاب‌شده امروز نیست
+      function renderTodayButtons(isToday) {
+        var show = view === 'log' && !(isToday || num(sel) === num(today));
+        $('btn-today').hidden = !show;
+        $('btn-today-desk').hidden = !show;
+      }
+
+      function valuesOfDate(day) { // مقادیر فرمِ یک روز: پیش‌نویس اگر باشد، وگرنه مقدار ذخیره‌شده
+        var key = keyOf(day);
+        var entry = entries.get(key);
+        return drafts.get(key) || { start: entry ? entry.start : '', end: entry ? entry.end : '', notes: entry ? entry.notes : '' };
+      }
+
+      function renderForm() {
+        var v = valuesOfDate(sel);
+        inStart.value = v.start;
+        inEnd.value = v.end;
+        inNotes.value = v.notes;
+        btnDelete.hidden = !entries.has(keyOf(sel));
+        resetDelete();
+        updateSummary();
+      }
+
+      function updateSummary() {
+        var start = inStart.value;
+        var end = inEnd.value;
+        var range = $('sum-range');
+        var dur = $('sum-dur');
+        range.classList.toggle('quiet', !start && !end);
+        dur.hidden = !(start && end);
+        if (start && end) {
+          range.textContent = fa(start) + ' تا ' + fa(end);
+          dur.textContent = durationText(start, end) + (toMin(end) < toMin(start) ? ' (از نیمه‌شب گذشته)' : '');
+        } else if (start) {
+          range.textContent = 'شروع ' + fa(start) + ' — اتمام ثبت نشده';
+        } else if (end) {
+          range.textContent = 'شروع ثبت نشده — اتمام ' + fa(end);
+        } else {
+          range.textContent = 'ساعتی ثبت نشده';
+        }
+        setStatus($('form-status'), drafts.has(keyOf(sel)) ? 'تغییرات ذخیره نشده' : '');
+      }
+
+      // تاریخ‌های لیست از امروز به عقب؛ فقط وقتی لیست بلندتر شده محاسبه‌ی تازه لازم است
+      function listDays(n) {
+        while (dayCache.length < n) dayCache.push(addDays(dayCache[dayCache.length - 1], -1));
+        return dayCache;
+      }
+
+      function renderList() {
+        var list = $('days');
+        list.textContent = '';
+        var days = listDays(listCount);
+        var shownYear = null;
+        for (var i = 0; i < listCount; i++) {
+          var day = days[i];
+          var key = keyOf(day);
+          var entry = entries.get(key) || null;
+          var isDraft = drafts.has(key);
+          var v = drafts.get(key) || entry || null;
+          var li = el('li');
+          var btn = el('button', 'day' + (key === keyOf(sel) ? ' selected' : ''));
+          btn.type = 'button';
+          btn.dataset.key = key;
+          if (entry && entry.notes) btn.title = entry.notes;
+
+          var dateCol = el('div');
+          dateCol.appendChild(el('div', 'd-wd' + (weekday(day) === FRI ? ' fri' : ''), WEEKDAYS[weekday(day)]));
+          var sub = fa(day.jd) + ' ' + MONTHS[day.jm - 1];
+          if (day.jy !== shownYear) { sub += ' ' + fa(day.jy); shownYear = day.jy; }
+          dateCol.appendChild(el('div', 'd-sub', sub));
+
+          var times = el('div', 'd-times');
+          if (v) {
+            times.textContent = v.start && v.end ? fa(v.start) + ' تا ' + fa(v.end)
+              : v.start ? fa(v.start) + ' تا —'
+              : v.end ? '— تا ' + fa(v.end) : 'فقط توضیحات';
+            if (isDraft) times.appendChild(el('span', 'd-tag', 'ذخیره نشده'));
+          } else {
+            times.classList.add('none');
+            times.textContent = 'ثبت نشده';
+          }
+
+          btn.appendChild(dateCol);
+          btn.appendChild(times);
+          btn.appendChild(el('div', 'd-dur', v && v.start && v.end ? compactDuration(v.start, v.end) : ''));
+          li.appendChild(btn);
+          list.appendChild(li);
+        }
+      }
+
+      // در حین تایپ، بازکشیدن لیست حداکثر یک بار در هر فریم انجام می‌شود
+      var listQueued = false;
+      function scheduleList() {
+        if (listQueued) return;
+        listQueued = true;
+        (window.requestAnimationFrame || setTimeout)(function () { listQueued = false; renderList(); });
+      }
+
+      /* ---------- تقویم ---------- */
+      var CHEV_PREV = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';  // در چیدمان راست‌به‌چپ سمت راست = قبل
+      var CHEV_NEXT = '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+
+      function makeCalendar(mount) {
+        var head = el('div', 'cal-head');
+        var prev = el('button', 'cal-nav');
+        var title = el('b');
+        var next = el('button', 'cal-nav');
+        prev.type = 'button';
+        next.type = 'button';
+        prev.innerHTML = CHEV_PREV;
+        next.innerHTML = CHEV_NEXT;
+        prev.setAttribute('aria-label', 'ماه قبل');
+        next.setAttribute('aria-label', 'ماه بعد');
+        head.appendChild(prev);
+        head.appendChild(title);
+        head.appendChild(next);
+        var grid = el('div', 'cal-grid');
+        mount.appendChild(head);
+        mount.appendChild(grid);
+
+        var cal = { el: mount, anchor: null, cursor: null, marked: null, onPick: null };
+
+        function render() {
+          var jy = cal.cursor.jy;
+          var jm = cal.cursor.jm;
+          title.textContent = MONTHS[jm - 1] + ' ' + fa(jy);
+          next.disabled = (jy * 12 + jm) >= (today.jy * 12 + today.jm); // ماه‌های آینده
+
+          grid.textContent = '';
+          DOW.forEach(function (c) { grid.appendChild(el('div', 'cal-dow', c)); });
+          var offset = mod(weekday({ jy: jy, jm: jm, jd: 1 }) + 1, 7); // شنبه = ۰
+          for (var i = 0; i < offset; i++) grid.appendChild(el('div'));
+
+          var len = monthLength(jy, jm);
+          for (var d = 1; d <= len; d++) {
+            var date = { jy: jy, jm: jm, jd: d };
+            var key = keyOf(date);
+            var b = el('button', 'cal-day', fa(d));
+            b.type = 'button';
+            if (cal.marked && key === keyOf(cal.marked)) b.classList.add('sel');
+            if (key === keyOf(today)) b.classList.add('today');
+            if (entries.has(key)) b.classList.add('has'); // روزهای ثبت‌شده نقطه دارند
+            if (num(date) > num(today)) b.disabled = true;
+            b.addEventListener('click', function (picked) {
+              cal.close();
+              if (cal.onPick) cal.onPick(picked);
+              else onSelectDay(picked);
+            }.bind(null, date));
+            grid.appendChild(b);
+          }
+        }
+
+        function move(n) {
+          var jy = cal.cursor.jy;
+          var jm = cal.cursor.jm + n;
+          if (jm < 1) { jm = 12; jy -= 1; }
+          if (jm > 12) { jm = 1; jy += 1; }
+          cal.cursor = { jy: jy, jm: jm };
+          render();
+        }
+
+        prev.addEventListener('click', function () { move(-1); });
+        next.addEventListener('click', function () { move(1); });
+
+        cal.open = function (date, onPick, anchor) {
+          cal.cursor = { jy: date.jy, jm: date.jm };
+          cal.marked = date;
+          cal.onPick = onPick || null;
+          cal.anchor = anchor || null;
+          render();
+          mount.hidden = false;
+        };
+        cal.close = function () { mount.hidden = true; };
+        cal.isOpen = function () { return !mount.hidden; };
+        calendars.push(cal);
+        return cal;
+      }
+
+      function toggleCalendar(cal, date, onPick, anchor) {
+        if (cal.isOpen()) cal.close();
+        else cal.open(date, onPick, anchor);
+      }
+
+      /* ---------- انتخاب روز (همه‌ی داده از قبل در مرورگر است) ---------- */
+      function onSelectDay(date) {
+        if (view !== 'log') showTab('log');
+        sel = date;
+        renderDate();
+        renderForm();
+        renderList();
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- ذخیره و حذف ---------- */
+      function readForm() { return { start: inStart.value, end: inEnd.value, notes: inNotes.value }; }
+
+      function onFormInput() {
+        var key = keyOf(sel);
+        var entry = entries.get(key);
+        var v = readForm();
+        // اگر مقادیر با مقدار ذخیره‌شده یکی شد، پیش‌نویس را کنار بگذار
+        if (entry && v.start === entry.start && v.end === entry.end && v.notes === entry.notes) drafts.delete(key);
+        else if (!entry && !v.start && !v.end && !v.notes) drafts.delete(key);
+        else drafts.set(key, v);
+        updateSummary();
+        scheduleList();
+      }
+
+      function setNow(input) {
+        var n = new Date();
+        input.value = pad(n.getHours()) + ':' + pad(n.getMinutes());
+        onFormInput();
+      }
+
+      // اگر سرور بگوید این عضو دیگر ثبت‌نام ندارد، برگرد به فرم ثبت‌نام
+      function lostRegistration() {
+        entries = new Map();
+        drafts.clear();
+        me = null;
+        setWho();
+        showOnboarding();
+      }
+
+      function save() {
+        var key = keyOf(sel);
+        var v = readForm();
+        drafts.delete(key);
+        setBusy(true);
+        server('saveEntry', { entry: { jy: sel.jy, jm: sel.jm, jd: sel.jd, start: v.start, end: v.end, notes: v.notes } })
+          .then(function (res) {
+            setBusy(false);
+            if (!res.ok) {
+              if (res.notRegistered) { lostRegistration(); return; }
+              drafts.set(key, v);
+              updateSummary();
+              renderList();
+              setStatus($('form-status'), res.error || 'ذخیره انجام نشد.', true);
+              return;
+            }
+            entries.set(res.day.key, res.day);
+            renderForm();
+            renderList();
+            toast('ذخیره شد');
+          })
+          .catch(function () {
+            setBusy(false);
+            drafts.set(key, v);
+            updateSummary();
+            renderList();
+            setStatus($('form-status'), 'ذخیره انجام نشد. دوباره تلاش کنید.', true);
+          });
+      }
+
+      function resetDelete() {
+        clearTimeout(confirmTimer);
+        btnDelete.classList.remove('confirm');
+        btnDelete.textContent = 'حذف';
+      }
+
+      function remove() {
+        // بار اول فقط تأیید می‌گیرد؛ بار دوم حذف می‌کند
+        if (!btnDelete.classList.contains('confirm')) {
+          btnDelete.classList.add('confirm');
+          btnDelete.textContent = 'تأیید حذف';
+          confirmTimer = setTimeout(resetDelete, 4000);
+          return;
+        }
+        resetDelete();
+        setBusy(true);
+        server('deleteEntry', sel)
+          .then(function (res) {
+            setBusy(false);
+            if (!res.ok) {
+              if (res.notRegistered) { lostRegistration(); return; }
+              setStatus($('form-status'), res.error || 'حذف انجام نشد.', true);
+              return;
+            }
+            drafts.delete(res.key);
+            entries.delete(res.key);
+            renderForm();
+            renderList();
+            toast('حذف شد');
+          })
+          .catch(function () {
+            setBusy(false);
+            setStatus($('form-status'), 'حذف انجام نشد. دوباره تلاش کنید.', true);
+          });
+      }
+
+      /* ---------- خروجی اکسل: فایل xlsx کاملاً داخل مرورگر ساخته می‌شود (بدون رفت‌وبرگشت به سرور) ---------- */
+      var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      var CRC_TABLE = (function () {
+        var table = [];
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function utf8Bytes(str) {
+        if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+        var out = [];
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charCodeAt(i);
+          if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+            var d = str.charCodeAt(i + 1);
+            if (d >= 0xDC00 && d <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00); i++; }
+          }
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+          else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+          else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+        }
+        return new Uint8Array(out);
+      }
+
+      // بایگانی ZIP با روش «ذخیره» (بدون فشرده‌سازی)؛ xlsx همین بایگانی است
+      function zipStore(files) {
+        var parts = [];
+        var central = [];
+        var offset = 0;
+        var now = new Date();
+        var time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+        var date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+        function u16(arr, v) { arr.push(v & 255, (v >> 8) & 255); }
+        function u32(arr, v) { arr.push(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255); }
+
+        files.forEach(function (f) {
+          var name = utf8Bytes(f.name);
+          var crc = crc32(f.data);
+          var h = [];
+          u32(h, 0x04034b50); u16(h, 20); u16(h, 0x0800); u16(h, 0); u16(h, time); u16(h, date);
+          u32(h, crc); u32(h, f.data.length); u32(h, f.data.length); u16(h, name.length); u16(h, 0);
+          parts.push(new Uint8Array(h), name, f.data);
+          var c = [];
+          u32(c, 0x02014b50); u16(c, 20); u16(c, 20); u16(c, 0x0800); u16(c, 0); u16(c, time); u16(c, date);
+          u32(c, crc); u32(c, f.data.length); u32(c, f.data.length); u16(c, name.length); u16(c, 0); u16(c, 0); u16(c, 0); u16(c, 0); u32(c, 0); u32(c, offset);
+          central.push(new Uint8Array(c), name);
+          offset += h.length + name.length + f.data.length;
+        });
+
+        var centralSize = sum(central, function (a) { return a.length; });
+        var e = [];
+        u32(e, 0x06054b50); u16(e, 0); u16(e, 0); u16(e, files.length); u16(e, files.length); u32(e, centralSize); u32(e, offset); u16(e, 0);
+        parts.push.apply(parts, central);
+        parts.push(new Uint8Array(e));
+
+        var out = new Uint8Array(sum(parts, function (a) { return a.length; }));
+        var pos = 0;
+        parts.forEach(function (a) { out.set(a, pos); pos += a.length; });
+        return out;
+      }
+
+      // سرآیند XML بدون نگارش مستقیمِ علامت آغازِ اسکریپتلت، تا اگر روزی این فایل با موتور قالب خوانده شود مشکلی پیش نیاید
+      var XML_HEAD = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+
+      function xmlEscape(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // ردیف‌ها: روزهای ثبت‌شده {key, day, start, end} از قدیم به جدید.
+      // ستون‌ها: تاریخ، روز، ساعت شروع، ساعت اتمام، میزان کارکرد (ساعت‌ها به‌صورت مقدار زمانی واقعی اکسل)
+      function buildXlsx(rows) {
+        var head = ['تاریخ', 'روز', 'ساعت شروع', 'ساعت اتمام', 'میزان کارکرد'];
+        var sheet = XML_HEAD + '\n' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<dimension ref="A1:E' + (rows.length + 1) + '"/>' +
+          '<sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+          '<sheetFormatPr defaultRowHeight="15"/>' +
+          '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="13" customWidth="1"/><col min="3" max="5" width="14" customWidth="1"/></cols>' +
+          '<sheetData><row r="1">' + head.map(function (h, i) {
+            return '<c r="' + String.fromCharCode(65 + i) + '1" t="inlineStr" s="1"><is><t>' + xmlEscape(h) + '</t></is></c>';
+          }).join('') + '</row>';
+
+        // ساعت فقط وقتی نوشته می‌شود که قالبِ درست داشته باشد؛ هیچ‌وقت مقدار نامعتبر در فایل نمی‌نشیند
+        var timeCell = function (col, r, t) {
+          return /^\d{1,2}:\d{2}$/.test(t) ? '<c r="' + col + r + '" s="2"><v>' + (toMin(t) / 1440).toFixed(8) + '</v></c>' : '';
+        };
+        rows.forEach(function (d, idx) {
+          var r = idx + 2;
+          var okStart = timeCell('C', r, d.start);
+          var okEnd = timeCell('D', r, d.end);
+          var cells = '<c r="A' + r + '" t="inlineStr"><is><t>' + xmlEscape(d.key) + '</t></is></c>' +
+            '<c r="B' + r + '" t="inlineStr"><is><t>' + xmlEscape(d.day || WEEKDAYS[weekday(d)]) + '</t></is></c>' + okStart + okEnd;
+          if (okStart && okEnd) cells += '<c r="E' + r + '" s="3"><v>' + (workedMinutes(d.start, d.end) / 1440).toFixed(8) + '</v></c>';
+          sheet += '<row r="' + r + '">' + cells + '</row>';
+        });
+        sheet += '</sheetData></worksheet>';
+
+        var files = [
+          { name: '[Content_Types].xml', data: utf8Bytes(
+            XML_HEAD +
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>' +
+            '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+            '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+            '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+            '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+            '</Types>') },
+          { name: '_rels/.rels', data: utf8Bytes(
+            XML_HEAD +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+            '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+            '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+            '</Relationships>') },
+          { name: 'docProps/core.xml', data: utf8Bytes(
+            XML_HEAD +
+            '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+            '<dc:title>' + xmlEscape('ساعت کاری') + '</dc:title></cp:coreProperties>') },
+          { name: 'docProps/app.xml', data: utf8Bytes(
+            XML_HEAD +
+            '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Sheet</Application></Properties>') },
+          { name: 'xl/workbook.xml', data: utf8Bytes(
+            XML_HEAD +
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<sheets><sheet name="' + xmlEscape('ساعت کاری') + '" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+          { name: 'xl/_rels/workbook.xml.rels', data: utf8Bytes(
+            XML_HEAD +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+            '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+            '</Relationships>') },
+          { name: 'xl/styles.xml', data: utf8Bytes(
+            XML_HEAD +
+            '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+            '<numFmts count="2"><numFmt numFmtId="164" formatCode="hh:mm"/><numFmt numFmtId="165" formatCode="[h]:mm"/></numFmts>' +
+            '<fonts count="2"><font><sz val="11"/><color rgb="FF0E1F3D"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+            '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+            '<fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+            '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+            '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+            '<cellXfs count="4">' +
+            '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+            '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+            '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+            '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+            '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>') },
+          { name: 'xl/worksheets/sheet1.xml', data: utf8Bytes(sheet) },
+        ];
+        return zipStore(files);
+      }
+
+      function download(bytes, filename) {
+        var blob = new Blob([bytes], { type: XLSX_MIME });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 30000);
+      }
+
+      // همه‌ی رکوردهای یک بازه را به اکسل بده (list: آرایه‌ی روزهای ثبت‌شده)
+      function exportExcel(from, to, list, who) {
+        var rows = (list || []).filter(function (d) { return num(d) >= num(from) && num(d) <= num(to); })
+          .sort(function (a, b) { return num(a) - num(b); });
+        if (!rows.length) { toast('در این بازه رکوردی برای خروجی گرفتن نیست.'); return false; }
+        try {
+          var name = 'ساعت کاری' + (who ? ' — ' + who : '') + ' — ' + keyOf(from).replace(/\//g, '-') + ' تا ' + keyOf(to).replace(/\//g, '-') + '.xlsx';
+          download(buildXlsx(rows), name.replace(/[\\/:*?"<>|]/g, ' '));
+          toast('فایل اکسل ساخته شد');
+          return true;
+        } catch (err) {
+          toast('ساخت فایل اکسل انجام نشد.');
+          return false;
+        }
+      }
+
+      /* ---------- بازه‌های آماری (مشترک بین آمار و داشبورد) ---------- */
+      var PRESETS = [
+        ['week', 'این هفته'], ['lastWeek', 'هفته قبل'], ['month', 'این ماه'],
+        ['lastMonth', 'ماه قبل'], ['days30', '۳۰ روز اخیر'], ['year', 'امسال'],
+      ];
+
+      function presetRange(name) {
+        var monthStart = { jy: today.jy, jm: today.jm, jd: 1 };
+        if (name === 'week' || name === 'lastWeek') {
+          var sat = weekStart(today); // شنبه‌ی همین هفته
+          return name === 'week' ? { from: sat, to: today } : { from: addDays(sat, -7), to: addDays(sat, -1) };
+        }
+        if (name === 'month') return { from: monthStart, to: today };
+        if (name === 'lastMonth') {
+          var p = addDays(monthStart, -1);
+          return { from: { jy: p.jy, jm: p.jm, jd: 1 }, to: p };
+        }
+        if (name === 'days30') return { from: addDays(today, -29), to: today };
+        return { from: { jy: today.jy, jm: 1, jd: 1 }, to: today }; // امسال
+      }
+
+      function rangeLabel(d) { return fa(d.jd) + ' ' + MONTHS[d.jm - 1] + (d.jy !== today.jy ? ' ' + fa(d.jy) : ''); }
+
+      function renderChips(container, active, onPick) {
+        container.textContent = '';
+        PRESETS.forEach(function (p) {
+          var b = el('button', 'chip' + (active === p[0] ? ' on' : ''), p[1]);
+          b.type = 'button';
+          b.addEventListener('click', function () { var r = presetRange(p[0]); onPick(r.from, r.to, p[0]); });
+          container.appendChild(b);
+        });
+      }
+
+      /* ---------- نمودارها ---------- */
+      function chartSection(parent, title, wide) {
+        var box = el('div', 'panel chart' + (wide ? ' wide' : ''));
+        var head = el('div', 'chart-head');
+        head.appendChild(el('h3', null, title));
+        box.appendChild(head);
+        parent.appendChild(box);
+        return { box: box, head: head, info: el('div', 'chart-info', 'برای جزئیات روی هر میله بزنید') };
+      }
+
+      // items: [{label, value(دقیقه), title, date}]؛ onPick: اگر داده شود، دکمه‌ی «ثبت این روز» نشان داده می‌شود
+      function columnChart(section, items, onPick) {
+        var wrap = el('div', 'chart-scroll');
+        var fit = items.length <= 40; // تا این تعداد بدون اسکرول افقی جا می‌شود
+        var plot = el('div', 'cols' + (items.length > 14 ? ' compact' : '') + (fit ? '' : ' dense wide'));
+        var max = items.reduce(function (m, x) { return Math.max(m, x.value); }, 1);
+        wrap.className = 'chart-scroll' + (fit ? ' fit' : '');
+        wrap.appendChild(plot);
+        section.box.appendChild(wrap);
+
+        // برچسب یک‌درمیان اگر همه با هم در عرض فعلی جا نشوند
+        var labelWidth = Math.max.apply(null, items.map(function (x) { return x.label.length; })) * 6.5 + 6;
+        var step = Math.max(1, Math.ceil(labelWidth * items.length / Math.max(plot.clientWidth, 1)));
+        if (step > 1) { // برای برچسب‌های لبه کمی حاشیه، بعد دوباره حساب کن
+          plot.classList.add('spaced');
+          step = Math.max(1, Math.ceil(labelWidth * items.length / Math.max(plot.clientWidth, 1)));
+        }
+        if (items.length <= 14) step = 1;
+
+        // عدد بالای میله فقط وقتی جا شود
+        var valued = items.filter(function (x) { return x.value; });
+        var valWidth = (valued.length ? Math.max.apply(null, valued.map(function (x) { return fmtHM(x.value).length; })) : 0) * 7.4 + 4;
+        var showVal = items.length <= 14 && plot.clientWidth / items.length >= valWidth;
+
+        var fragment = document.createDocumentFragment();
+        items.forEach(function (item, i) {
+          var col = el('button', 'col' + (item.value ? '' : ' zero'));
+          col.type = 'button';
+          col.title = item.title;
+          col.appendChild(el('div', 'col-val', showVal && item.value ? fmtHM(item.value) : ''));
+          var bar = el('div', 'col-bar');
+          var fill = el('div', 'col-fill');
+          fill.style.height = Math.max(Math.round(item.value / max * 100), item.value ? 4 : 0) + '%';
+          bar.appendChild(fill);
+          col.appendChild(bar);
+          col.appendChild(el('div', 'col-label' + (i % step ? ' hide' : ''), item.label));
+          col.addEventListener('click', function () {
+            var info = section.info;
+            info.textContent = '';
+            info.appendChild(el('span', null, item.title + (item.value ? ' — ' + minsText(item.value) : ' — بدون کارکرد')));
+            if (onPick && item.date) {
+              var b = el('button', 'btn-ghost', 'ثبت این روز');
+              b.type = 'button';
+              b.addEventListener('click', function () { onPick(item.date); });
+              info.appendChild(b);
+            }
+          });
+          fragment.appendChild(col);
+        });
+        plot.appendChild(fragment);
+        section.box.appendChild(section.info);
+      }
+
+      function rowBars(section, items, wide) {
+        var wrap = el('div', 'hbars');
+        var max = items.reduce(function (m, x) { return Math.max(m, x.value); }, 1);
+        items.forEach(function (item) {
+          var row = el('div', 'hbar' + (wide ? ' wide' : ''));
+          var track = el('div', 'hbar-track');
+          var fill = el('div', 'hbar-fill');
+          fill.style.width = Math.round(item.value / max * 100) + '%';
+          track.appendChild(fill);
+          row.appendChild(el('div', 'hbar-label', item.label));
+          row.appendChild(track);
+          row.appendChild(el('div', 'hbar-val', item.text));
+          wrap.appendChild(row);
+        });
+        section.box.appendChild(wrap);
+      }
+
+      // نمودار خطی؛ مثل نمودار میله‌ای، قدیمی‌ترین نقطه سمت راست.
+      // series: [{name, color, values: [دقیقه]}]، labels: [{تاریخ}]، filled: سطح زیر خط (فقط تک‌سری)
+      function lineChart(section, series, labels, filled) {
+        var W = 600, H = 190, T = 14, B = 10, P = 8;
+        var n = labels.length;
+        var max = 1;
+        series.forEach(function (s) { s.values.forEach(function (v) { if (v > max) max = v; }); });
+        var x = function (i) { return W - P - (W - 2 * P) * i / Math.max(n - 1, 1); };
+        var y = function (v) { return H - B - (H - T - B) * v / max; };
+        var svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('class', 'line');
+        svg.setAttribute('aria-hidden', 'true');
+
+        series.forEach(function (s) {
+          var pts = s.values.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); });
+          if (n === 1) pts.unshift((x(0) + 3).toFixed(1) + ',' + y(s.values[0]).toFixed(1));
+          if (filled && s === series[0]) {
+            var area = document.createElementNS(SVG_NS, 'polygon');
+            area.setAttribute('class', 'line-area');
+            area.setAttribute('points', [x(0).toFixed(1) + ',' + y(0)].concat(pts, [(W - x(0)).toFixed(1) + ',' + y(0)]).join(' '));
+            svg.appendChild(area);
+          }
+          var line = document.createElementNS(SVG_NS, 'polyline');
+          line.setAttribute('class', 'line-stroke');
+          line.setAttribute('points', pts.join(' '));
+          if (s.color) line.style.stroke = s.color;
+          if (series.length > 1) line.style.strokeWidth = '2';
+          svg.appendChild(line);
+        });
+        section.box.appendChild(svg);
+
+        if (series.length > 1) {
+          var legend = el('div', 'legend');
+          series.forEach(function (s) {
+            var item = el('span', 'legend-item');
+            var dot = el('i');
+            dot.style.background = s.color;
+            item.appendChild(dot);
+            item.appendChild(document.createTextNode(s.name));
+            legend.appendChild(item);
+          });
+          section.box.appendChild(legend);
+        }
+        var ends = el('div', 'line-ends');
+        ends.appendChild(el('span', null, longDate(labels[0])));
+        ends.appendChild(el('span', null, longDate(labels[n - 1]) + (series.length === 1 ? ' — ' + minsText(series[0].values[n - 1]) : '')));
+        section.box.appendChild(ends);
+      }
+
+      function tableSection(section, headCells, rows, members) {
+        var wrap = el('div', 'chart-scroll');
+        var table = el('table', 'tbl' + (members ? ' members' : ''));
+        var thead = el('thead');
+        var hr = el('tr');
+        headCells.forEach(function (h) { hr.appendChild(el('th', null, h)); });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+        var tbody = el('tbody');
+        rows.forEach(function (cells) {
+          var tr = el('tr', cells.cls || '');
+          cells.values.forEach(function (v) { tr.appendChild(el('td', null, v)); });
+          if (cells.onClick) tr.addEventListener('click', cells.onClick);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        section.box.appendChild(wrap);
+        section.box.appendChild(section.info);
+      }
+
+      /* ---------- تحلیل یک مجموعه داده در یک بازه ---------- */
+      function daysInRange(from, to, source) {
+        var out = [];
+        for (var d = from; ; d = addDays(d, 1)) {
+          var entry = source.get(keyOf(d)) || null;
+          out.push({
+            date: d,
+            wd: weekday(d),
+            entry: entry,
+            mins: entry && entry.start && entry.end ? workedMinutes(entry.start, entry.end) : 0,
+          });
+          if (keyOf(d) === keyOf(to)) break;
+        }
+        return out;
+      }
+
+      function analyze(list) {
+        var worked = list.filter(function (x) { return x.mins > 0; });
+        var workdays = list.filter(function (x) { return x.wd !== FRI; });
+        var started = list.filter(function (x) { return x.entry && x.entry.start; });
+        var wdSum = [0, 0, 0, 0, 0, 0, 0];
+        var wdCnt = [0, 0, 0, 0, 0, 0, 0];
+        var buckets = [0, 0, 0, 0, 0];
+        started.forEach(function (x) {
+          wdSum[x.wd] += x.mins;
+          wdCnt[x.wd]++;
+          var m = toMin(x.entry.start);
+          buckets[m < 480 ? 0 : m < 540 ? 1 : m < 600 ? 2 : m < 660 ? 3 : 4]++;
+        });
+        return {
+          total: sum(worked, function (x) { return x.mins; }),
+          worked: worked,
+          recorded: list.filter(function (x) { return x.entry; }).length,
+          // روز کاریِ بدون هیچ رکوردی (روزهای «فقط توضیح» مثل تعطیل، ثبت‌شده حساب می‌شوند)
+          missing: workdays.filter(function (x) { return !x.entry; }).length,
+          wdAvg: WEEK_ORDER.map(function (w) { return { wd: w, avg: wdCnt[w] ? Math.round(wdSum[w] / wdCnt[w]) : 0, count: wdCnt[w] }; }),
+          buckets: buckets,
+        };
+      }
+
+      function groupItems(list, bucket) {
+        var items = [];
+        var lastKey = null;
+        list.forEach(function (x) {
+          var k, label, title;
+          if (bucket === 'day') {
+            k = keyOf(x.date);
+            label = fa(x.date.jd);
+            title = WEEKDAYS[x.wd] + ' ' + longDate(x.date);
+          } else if (bucket === 'week') {
+            var w = weekStart(x.date);
+            k = keyOf(w);
+            label = fa(w.jd) + ' ' + MONTHS[w.jm - 1];
+            title = 'هفته‌ی ' + longDate(w);
+          } else {
+            k = x.date.jy + '/' + x.date.jm;
+            label = MONTHS[x.date.jm - 1];
+            title = MONTHS[x.date.jm - 1] + ' ' + fa(x.date.jy);
+          }
+          if (k !== lastKey) {
+            lastKey = k;
+            items.push({ label: label, value: 0, date: x.date, title: title });
+          }
+          items[items.length - 1].value += x.mins;
+        });
+        return items;
+      }
+
+      function autoBucket(days) {
+        return days <= 32 ? 'day' : days <= 140 ? 'week' : 'month';
+      }
+
+      function monthGroups(list) {
+        var groups = [];
+        var lastKey = null;
+        var years = {};
+        list.forEach(function (x) { years[x.date.jy] = true; });
+        var manyYears = Object.keys(years).length > 1; // سال فقط وقتی بیش از یکی باشد نشان داده می‌شود
+        list.forEach(function (x) {
+          var k = x.date.jy + '/' + x.date.jm;
+          if (k !== lastKey) {
+            lastKey = k;
+            groups.push({ label: MONTHS[x.date.jm - 1] + (manyYears ? ' ' + fa(x.date.jy) : ''), total: 0, worked: 0, missing: 0 });
+          }
+          var g = groups[groups.length - 1];
+          g.total += x.mins;
+          if (x.mins > 0) g.worked++;
+          if (x.wd !== FRI && !x.entry) g.missing++;
+        });
+        return groups;
+      }
+
+      // نمودارهای یک فرد در یک بازه: روند، تجمعی، روزهای هفته، ساعت شروع
+      function renderPersonCharts(body, list, opts) {
+        opts = opts || {};
+        var s = analyze(list);
+
+        var trend = chartSection(body, opts.trendTitle || 'روند کارکرد', true);
+        var bucket = opts.bucket || autoBucket(list.length);
+        if (opts.onBucket) {
+          var seg2 = el('div', 'mini-seg');
+          [['day', 'روز'], ['week', 'هفته'], ['month', 'ماه']].forEach(function (b) {
+            var btn = el('button', b[0] === bucket ? ' on' : '', b[1]);
+            btn.type = 'button';
+            btn.addEventListener('click', function () { opts.onBucket(b[0]); });
+            seg2.appendChild(btn);
+          });
+          trend.head.appendChild(seg2);
+        }
+        if (opts.onExport) {
+          var ex = el('button', 'btn-export outline', '');
+          ex.type = 'button';
+          ex.appendChild(document.createTextNode('خروجی اکسل'));
+          ex.addEventListener('click', opts.onExport);
+          trend.head.appendChild(ex);
+        }
+        columnChart(trend, groupItems(list, bucket), opts.onPick);
+
+        var wd = chartSection(body, 'میانگین کارکرد در روزهای هفته');
+        rowBars(wd, s.wdAvg.map(function (w) {
+          return { label: WEEKDAYS[w.wd], value: w.avg, text: w.count ? fmtHM(w.avg) + ' · ' + fa(w.count) + ' روز' : '—' };
+        }));
+
+        var st = chartSection(body, 'ساعت شروع کار');
+        rowBars(st, START_BUCKETS.map(function (label, i) {
+          return { label: label, value: s.buckets[i], text: fa(s.buckets[i]) + ' روز' };
+        }));
+
+        var run = 0;
+        lineChart(chartSection(body, 'کارکرد تجمعی', true), [{ values: list.map(function (x) { run += x.mins; return run; }) }],
+          list.map(function (x) { return x.date; }), true);
+
+        if (list.length > 45) {
+          var ms = chartSection(body, 'ماه به ماه', true);
+          ms.info.textContent = '';
+          tableSection(ms, ['ماه', 'کارکرد', 'میانگین روز کاری', 'روز ثبت‌شده', 'بدون ثبت'], monthGroups(list).map(function (g) {
+            return {
+              values: [g.label, minsText(g.total), g.worked ? fmtHM(Math.round(g.total / g.worked)) : '—',
+                fa(g.worked) + ' روز', g.missing ? fa(g.missing) + ' روز' : '—'],
+            };
+          }), false);
+        }
+      }
+
+      function kpis(body, items) {
+        var wrap = el('div', 'kpis wide');
+        items.forEach(function (pair) {
+          var box = el('div', 'kpi');
+          box.appendChild(el('b', null, pair[0]));
+          box.appendChild(el('span', null, pair[1]));
+          wrap.appendChild(box);
+        });
+        body.appendChild(wrap);
+      }
+
+      /* ---------- زبانه‌ی آمار (خودِ کاربر) ---------- */
+      var stat = { preset: 'days30', from: null, to: null, bucket: null };
+
+      function setRange(from, to, preset) {
+        if (num(from) > num(to)) { var t = from; from = to; to = t; }
+        stat.from = from;
+        stat.to = to;
+        stat.preset = preset;
+        stat.bucket = null; // هر بار با اندازه‌ی بازه خودکار انتخاب شود
+        renderChips($('chips'), stat.preset, setRange);
+        $('range-from').textContent = 'از ' + rangeLabel(from);
+        $('range-to').textContent = 'تا ' + rangeLabel(to);
+        renderStats();
+      }
+
+      function renderStats() {
+        var body = $('stats-body');
+        body.textContent = '';
+        var list = daysInRange(stat.from, stat.to, entries);
+        var s = analyze(list);
+
+        kpis(body, [
+          [minsText(s.total), 'مجموع کارکرد'],
+          [s.worked.length ? fmtHM(Math.round(s.total / s.worked.length)) : '—', 'میانگین روزهای کاری'],
+          [fa(s.recorded) + ' روز', 'روزهای ثبت‌شده'],
+          [fa(s.missing) + ' روز', 'روز کاری بدون ثبت'],
+        ]);
+
+        $('stats-sub').textContent = 'از ' + longDate(stat.from) + ' تا ' + longDate(stat.to);
+        $('btn-export').disabled = !s.recorded;
+        if (!s.recorded) {
+          body.appendChild(el('div', 'panel empty wide', 'در این بازه رکوردی ثبت نشده است.'));
+          return;
+        }
+        renderPersonCharts(body, list, {
+          bucket: stat.bucket || autoBucket(list.length),
+          onBucket: function (bucket) { stat.bucket = bucket; renderStats(); },
+          onPick: onSelectDay,
+        });
+      }
+
+      /* ---------- زبانه‌ی داشبورد (فقط مدیر) ---------- */
+      var dash = { preset: 'days30', from: null, to: null, data: null, error: '', seq: 0, email: null, detail: null, detailSeq: 0 };
+
+      function setDashRange(from, to, preset) {
+        if (num(from) > num(to)) { var t = from; from = to; to = t; }
+        dash.from = from;
+        dash.to = to;
+        dash.preset = preset;
+        dash.email = null;
+        dash.detail = null;
+        renderChips($('dash-chips'), dash.preset, setDashRange);
+        $('dash-from').textContent = 'از ' + rangeLabel(from);
+        $('dash-to').textContent = 'تا ' + rangeLabel(to);
+        $('dash-sub').textContent = 'از ' + longDate(from) + ' تا ' + longDate(to);
+        loadDashboard();
+      }
+
+      function loadDashboard() {
+        var seq = ++dash.seq;
+        $('dash-body').classList.add('busy');
+        server('getDashboard', { from: dash.from, to: dash.to })
+          .then(function (res) {
+            if (seq !== dash.seq) return;
+            $('dash-body').classList.remove('busy');
+            if (res.notRegistered) { lostRegistration(); return; }
+            dash.data = res.ok ? res : null;
+            dash.error = res.ok ? '' : (res.error || 'داشبورد بارگذاری نشد.');
+            renderDashboard();
+          })
+          .catch(function () {
+            if (seq !== dash.seq) return;
+            $('dash-body').classList.remove('busy');
+            dash.data = null;
+            dash.error = 'داشبورد بارگذاری نشد. دوباره تلاش کنید.';
+            renderDashboard();
+          });
+      }
+
+      function renderDashboard() {
+        var body = $('dash-body');
+        body.textContent = '';
+        if (!dash.data) { body.appendChild(el('div', 'panel empty wide', dash.error)); return; }
+        var data = dash.data;
+        var list = data.members;
+        var silent = list.filter(function (m) { return m.lastLogDays === null || m.lastLogDays > 7; });
+
+        kpis(body, [
+          [minsText(sum(list, function (m) { return m.total; })), 'مجموع کارکرد تیم'],
+          [fa(list.length) + ' نفر', 'عضو ثبت‌نام‌شده'],
+          [fa(sum(list, function (m) { return m.missing; })) + ' روز', 'روز کاری بدون ثبت (کل تیم)'],
+          [fa(silent.length) + ' نفر', 'بدون ثبت در ۷ روز اخیر'],
+        ]);
+
+        if (!list.length) {
+          body.appendChild(el('div', 'panel empty wide', 'هنوز عضوی ثبت‌نام نکرده است. نشانی اپ را برای تیم بفرستید.'));
+          return;
+        }
+
+        // نیاز به پیگیری
+        var follow = chartSection(body, 'نیاز به پیگیری');
+        follow.info.textContent = '';
+        if (!silent.length) {
+          follow.box.appendChild(el('div', 'empty tight', 'همه‌ی اعضا در ۷ روز اخیر چیزی ثبت کرده‌اند.'));
+        } else {
+          var pills = el('div', 'follow');
+          silent.forEach(function (m) {
+            pills.appendChild(el('span', null, m.name + ' — ' + (m.lastLogDays === null ? 'هنوز چیزی ثبت نکرده' : fa(m.lastLogDays) + ' روز بدون ثبت')));
+          });
+          follow.box.appendChild(pills);
+        }
+
+        // مقایسه‌ی اعضا
+        var cmp = chartSection(body, 'کارکرد هر عضو در این بازه');
+        cmp.info.textContent = '';
+        rowBars(cmp, list.map(function (m) {
+          return { label: m.name, value: m.total, text: m.total ? minsText(m.total) : '—' };
+        }), true);
+
+        // جدول اعضا؛ کلیک روی هر ردیف = نمودارهای آن عضو
+        var tbl = chartSection(body, 'جزئیات اعضا', true);
+        tbl.info.textContent = 'برای دیدن نمودارهای یک عضو روی ردیفش کلیک کنید';
+        tableSection(tbl, ['نام', 'کارکرد', 'میانگین روزانه', 'ثبت‌شده', 'بدون ثبت', 'آخرین ثبت'], list.map(function (m) {
+          return {
+            cls: dash.email === m.email ? 'sel' : '',
+            values: [m.name + (m.position ? ' — ' + m.position : ''), m.total ? minsText(m.total) : '—',
+              m.worked ? fmtHM(Math.round(m.total / m.worked)) : '—', fa(m.recorded) + ' روز', m.missing ? fa(m.missing) + ' روز' : '—',
+              m.lastLogDays === null ? '—' : m.lastLogDays === 0 ? 'امروز' : fa(m.lastLogDays) + ' روز پیش'],
+            onClick: function () { openMember(m); },
+          };
+        }), true);
+
+        // روند هفتگی
+        var weekly = chartSection(body, 'روند هفتگی کارکرد', true);
+        weekly.info.textContent = '';
+        lineChart(weekly, list.map(function (m, i) {
+          return { name: m.name, color: COLORS[i % COLORS.length], values: data.weeks.map(function (w, k) { return m.weekly[k] || 0; }) };
+        }), data.weeks, false);
+
+        // جزئیات عضوِ انتخاب‌شده
+        if (dash.email) {
+          var member = list.filter(function (m) { return m.email === dash.email; })[0];
+          var who = member ? member.name : 'عضو';
+          if (dash.detail === null) {
+            body.appendChild(el('div', 'panel empty wide', 'در حال بارگذاری جزئیات ' + who + '…'));
+          } else {
+            var map = new Map();
+            dash.detail.forEach(function (d) { map.set(d.key, d); });
+            var days = jdnOf(dash.to) - jdnOf(dash.from) + 1;
+            var box = el('div', 'grid wide'); // همان شبکه‌ی واکنش‌گرا: یک ستون در موبایل، دو ستون در دسکتاپ
+            body.appendChild(box);
+            if (!dash.detail.length) {
+              box.appendChild(el('div', 'panel empty', who + ' در این بازه چیزی ثبت نکرده است.'));
+            } else {
+              renderPersonCharts(box, daysInRange(dash.from, dash.to, map), {
+                bucket: autoBucket(days),
+                trendTitle: 'روند کارکرد ' + who + ' در این بازه',
+                onExport: function () { exportExcel(dash.from, dash.to, dash.detail, who); },
+              });
+            }
+          }
+        }
+      }
+
+      function openMember(m) {
+        dash.email = m.email;
+        dash.detail = null;
+        var seq = ++dash.detailSeq;
+        renderDashboard();
+        var last = $('dash-body').lastElementChild;
+        if (last) last.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        server('getMemberEntries', { member: m.email, from: dash.from, to: dash.to })
+          .then(function (res) {
+            if (seq !== dash.detailSeq || dash.email !== m.email) return;
+            if (res.notRegistered) { lostRegistration(); return; }
+            if (!res.ok) { toast(res.error || 'جزئیات این عضو بارگذاری نشد.'); }
+            dash.detail = res.ok ? res.entries : [];
+            renderDashboard();
+          })
+          .catch(function () {
+            if (seq !== dash.detailSeq) return;
+            dash.detail = [];
+            toast('جزئیات این عضو بارگذاری نشد.');
+            renderDashboard();
+          });
+      }
+
+      /* ---------- رویدادها ---------- */
+      Array.prototype.forEach.call(document.querySelectorAll('[data-logo]'), function (n) { n.innerHTML = LOGO; });
+
+      var logCal = makeCalendar($('cal-log'));
+      var statCal = makeCalendar($('cal-stats'));
+      var dashCal = makeCalendar($('cal-dash'));
+
+      $('tab-log').addEventListener('click', function () { showTab('log'); });
+      $('tab-stats').addEventListener('click', function () { showTab('stats'); });
+      $('tab-dash').addEventListener('click', function () { showTab('dash'); });
+      $('ob-start').addEventListener('click', onboardStart);
+      $('ob-retry').addEventListener('click', function () { location.reload(); });
+
+      $('btn-prev').addEventListener('click', function () { onSelectDay(addDays(sel, -1)); });
+      $('btn-next').addEventListener('click', function () { onSelectDay(addDays(sel, 1)); });
+      $('btn-today').addEventListener('click', function () { onSelectDay(today); });
+      $('btn-today-desk').addEventListener('click', function () { onSelectDay(today); });
+      $('btn-date').addEventListener('click', function () { toggleCalendar(logCal, sel, null, $('btn-date')); });
+      $('btn-more').addEventListener('click', function () { listCount += PAGE_SIZE; renderList(); });
+      $('btn-export').addEventListener('click', function () {
+        exportExcel(stat.from, stat.to, Array.from(entries.values()), me ? me.name : '');
+      });
+
+      $('range-from').addEventListener('click', function () {
+        toggleCalendar(statCal, stat.from, function (d) { setRange(d, stat.to, 'custom'); }, $('range-from'));
+      });
+      $('range-to').addEventListener('click', function () {
+        toggleCalendar(statCal, stat.to, function (d) { setRange(stat.from, d, 'custom'); }, $('range-to'));
+      });
+      $('dash-from').addEventListener('click', function () {
+        toggleCalendar(dashCal, dash.from, function (d) { setDashRange(d, dash.to, 'custom'); }, $('dash-from'));
+      });
+      $('dash-to').addEventListener('click', function () {
+        toggleCalendar(dashCal, dash.to, function (d) { setDashRange(dash.from, d, 'custom'); }, $('dash-to'));
+      });
+
+      // با کلیک بیرون از تقویم بسته می‌شود
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        calendars.forEach(function (cal) {
+          if (cal.isOpen() && !cal.el.contains(t) && !(cal.anchor && cal.anchor.contains(t))) cal.close();
+        });
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') calendars.forEach(function (cal) { cal.close(); });
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('.btn-now'), function (b) {
+        b.addEventListener('click', function () { setNow($(b.dataset.target)); });
+      });
+      [inStart, inEnd, inNotes].forEach(function (input) { input.addEventListener('input', onFormInput); });
+
+      btnSave.addEventListener('click', save);
+      btnDelete.addEventListener('click', remove);
+      $('days').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-key]');
+        if (!btn) return;
+        var key = btn.dataset.key.split('/').map(Number);
+        onSelectDay({ jy: key[0], jm: key[1], jd: key[2] });
+      });
+      $('btn-retry').addEventListener('click', function () { location.reload(); });
+
+      init();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(function () { /* نصب اختیاری است */ });
+      }
+    })();
+  </script>
+</body>
+</html>
