@@ -976,6 +976,7 @@
         renderForm();
         renderList();
         showTab(view === 'stats' || view === 'dash' ? view : 'log');
+        refreshInstallButtons();
       }
 
       function bootstrap() {
@@ -1004,6 +1005,7 @@
       }
 
       function init() {
+        refreshInstallButtons();
         if (!APP.backendUrl || !APP.googleClientId) {
           document.body.classList.remove('loading');
           showSignIn();
