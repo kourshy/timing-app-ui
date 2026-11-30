@@ -790,7 +790,7 @@
       }
 
       function refreshInstallButtons() {
-        var show = !!deferredInstall && !isStandalone();
+        var show = !isStandalone(); // روی iOS هم دکمه باشد؛ کلیک روی آن راهنمای گام‌به‌گام می‌دهد
         $('btn-install').hidden = !show;
         $('btn-install-desk').hidden = !show;
       }
@@ -869,7 +869,7 @@
           $('si-retry').hidden = false;
           return;
         }
-        err.hidden = !!setupMessage;
+        err.hidden = !setupMessage;
         if (setupMessage) err.textContent = setupMessage;
         $('si-retry').hidden = true;
         loadGsi(function () {
