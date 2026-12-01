@@ -78,6 +78,10 @@
       padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
       background: #fff; color: var(--accent); font-size: 14px; font-weight: 600; white-space: nowrap;
     }
+    .btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; padding: 6px 0; }
+    /* متنِ برند در نوار بالا هرگز روی دکمه‌ها نمی‌رود؛ در صفحه‌های باریک با سه‌نقطه کوتاه می‌شود */
+    .topbar .brand > div { min-width: 0; }
+    .topbar .brand h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* ---------- زبانه‌ها ---------- */
     .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #e3ebf8; border-radius: 14px; }
@@ -371,6 +375,7 @@
     <nav id="side-nav" class="side-nav" aria-label="بخش‌ها"></nav>
     <div class="side-foot">
       <button id="btn-install-desk" class="btn-more" type="button" hidden style="margin-bottom:12px">نصب اپ</button>
+      <button id="btn-signout-desk" class="btn-more" type="button" hidden>خروج</button>
       <p id="who-side" class="who" hidden></p>
     </div>
   </aside>
@@ -385,6 +390,7 @@
       </div>
     </div>
     <button id="btn-install" class="btn-ghost" type="button" hidden>نصب اپ</button>
+    <button id="btn-signout" class="btn-ghost btn-icon" type="button" hidden aria-label="خروج" title="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H10"/></svg></button>
     <button id="btn-today" class="btn-ghost" type="button" hidden>برو به امروز</button>
   </header>
 
@@ -686,7 +692,13 @@
       var view = 'log';         // زبانه‌ی فعلی
       var entries = new Map();  // کلید تاریخ -> روزِ ثبت‌شده (کل تاریخچه)
       var drafts = new Map();   // کلید تاریخ -> مقادیر فرمِ ذخیره‌نشده
-      var session = { idToken: sessionStorage.getItem('idToken') || '', needsCode: false, signedIn: false };
+      // حافظه‌ی ماندگار مرورگر؛ در حالت‌های محدود (مثل قفلِ حافظه) بی‌صدا نادیده گرفته می‌شود
+      function storeGet(key) { try { return localStorage.getItem(key) || ''; } catch (err) { return ''; } }
+      function storeSet(key, value) { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch (err) { /* بی‌اهمیت */ } }
+      // نشستِ ماندگار: توکنِ تصادفیِ سرور در localStorage می‌ماند تا «خروج» — بین باز و بسته‌شدن مرورگر هم.
+      // نشانه‌ی گوگل (idToken) فقط یک ساعت اعتبار دارد؛ در sessionStorage می‌ماند و تنها تا صدور نشست به کار می‌آید
+      var SESSION_KEY = 'saatkare.session';
+      var session = { token: storeGet(SESSION_KEY), idToken: sessionStorage.getItem('idToken') || '', needsCode: false, signedIn: false, legacy: false };
       var APP = window.APP_CONFIG || {};
       var confirmTimer = null;
       var toastTimer = null;
@@ -713,13 +725,13 @@
       else if (mqDesktop.addListener) mqDesktop.addListener(placeSeg);
       placeSeg();
 
-      /* ---------- ارتباط با سرور: هر درخواست با نشانه‌ی ورود با گوگل امضا می‌شود ---------- */
+      /* ---------- ارتباط با سرور: هر درخواست با نشستِ بلندمدت (یا نشانه‌ی ورود با گوگل) امضا می‌شود ---------- */
       function api(body) {
         if (!APP.backendUrl) return Promise.reject(new Error('no-backend-url'));
         return fetch(APP.backendUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // درخواستِ ساده: بدون preflight
-          body: JSON.stringify(Object.assign({ idToken: session.idToken }, body)),
+          body: JSON.stringify(Object.assign(session.token ? { sessionToken: session.token } : { idToken: session.idToken }, body)),
         }).then(function (res) {
           if (!res.ok) throw new Error('http ' + res.status);
           return res.json();
@@ -831,12 +843,25 @@
 
       /* ---------- ورود با گوگل ---------- */
       function clearSession() {
+        session.token = '';
         session.idToken = '';
+        session.legacy = false;
+        storeSet(SESSION_KEY, '');
         sessionStorage.removeItem('idToken');
         if (window.google && window.google.accounts && window.google.accounts.id) {
           try { window.google.accounts.id.disableAutoSelect(); } catch (err) { /* بی‌اهمیت */ }
         }
       }
+
+      // نشستِ صادرشده توسط سرور را نگه می‌دارد؛ از این پس به‌جای نشانه‌ی گوگل فرستاده می‌شود
+      function setSessionToken(token) {
+        session.token = token;
+        session.idToken = '';
+        storeSet(SESSION_KEY, token);
+        sessionStorage.removeItem('idToken');
+      }
+
+      function hideSignOut() { ['btn-signout', 'btn-signout-desk'].forEach(function (id) { $(id).hidden = true; }); }
 
       function loadGsi(cb) {
         if (window.google && window.google.accounts && window.google.accounts.id) { cb(); return; }
@@ -855,6 +880,7 @@
       // نمای ورود: اگر پیکربندی ناقص باشد پیام راهنما می‌دهد؛ وگرنه دکمه‌ی رسمی گوگل را می‌گذارد
       function showSignIn(setupMessage) {
         session.signedIn = false;
+        hideSignOut();
         ['view-onboard', 'view-log', 'view-stats', 'view-dash'].forEach(function (id) { $(id).hidden = true; });
         seg.hidden = true;
         $('btn-today').hidden = true;
@@ -891,15 +917,42 @@
         });
       }
 
+      // نشانه‌ی گوگل فقط یک ساعت اعتبار دارد؛ همین حالا به نشستِ بلندمدتِ سرور تبدیل می‌شود
       function onCredential(resp) {
         session.idToken = resp.credential;
         sessionStorage.setItem('idToken', resp.credential);
-        bootstrap();
+        document.body.classList.add('loading');
+        api({ action: 'session', sessionToken: '', idToken: session.idToken })
+          .then(function (res) {
+            if (res && res.ok && res.sessionToken) setSessionToken(res.sessionToken);
+            else session.legacy = true; // سرورِ قدیمی: با همان نشانه‌ی گوگل ادامه می‌دهیم — مسیرِ سازگاری
+          })
+          .catch(function () { session.legacy = true; })
+          .then(bootstrap);
       }
 
+      // خروج: نشست سمت سرور باطل می‌شود و توکن از این مرورگر پاک می‌شود
       function signOut() {
+        var token = session.token;
+        me = null;
+        drafts.clear(); // روی دستگاهِ مشترک، پیش‌نویسِ کاربر قبلی به کاربر بعدی نچسبد
+        setWho(); // و نامش هم از نوار بالا / کناری پاک شود
         clearSession();
+        if (token) api({ action: 'revoke', sessionToken: token }).catch(function () { /* حتی بدون شبکه، خروجِ محلی کامل است */ });
         showSignIn();
+      }
+
+      // اگر تغییرِ ذخیره‌نشده باشد، بار اول فقط هشدار می‌دهد و بار دوم (تا ۴ ثانیه بعد) خارج می‌شود
+      var signOutArmed = false;
+      function signOutClick() {
+        if (drafts.size && !signOutArmed) {
+          signOutArmed = true;
+          toast('تغییرات ذخیره‌نشده پاک می‌شود؛ برای خروج دوباره بزنید');
+          setTimeout(function () { signOutArmed = false; }, 4000);
+          return;
+        }
+        signOutArmed = false;
+        signOut();
       }
 
       // نام و سمت در نوار بالا (موبایل) و نوار کناری (دسکتاپ)
@@ -971,6 +1024,7 @@
         $('view-onboard').hidden = true;
         $('view-signin').hidden = true;
         seg.hidden = false;
+        ['btn-signout', 'btn-signout-desk'].forEach(function (id) { $(id).hidden = false; });
         setWho();
         $('tab-dash').hidden = me.role !== 'manager';
         seg.classList.toggle('three', me.role === 'manager');
@@ -990,6 +1044,7 @@
             document.body.classList.remove('loading');
             if (res && res.error === 'unauthorized') { clearSession(); showSignIn('نشست شما منقضی شده است؛ دوباره وارد شوید.'); return; }
             if (!res || !res.ok) { showSignIn((res && res.error) || 'ارتباط برقرار نشد.'); return; }
+            if (session.legacy) toast('ورودِ ماندگار فعال نیست؛ سرور باید به نسخه‌ی جدید به‌روز شود.');
             today = res.today;
             session.needsCode = !!res.needsCode;
             me = res.member;
@@ -1015,7 +1070,7 @@
           showSignIn();
           return;
         }
-        if (session.idToken) bootstrap();
+        if (session.token || session.idToken) bootstrap();
         else { document.body.classList.remove('loading'); showSignIn(); }
       }
 
@@ -2101,6 +2156,8 @@
       $('btn-retry').addEventListener('click', function () { location.reload(); });
       $('btn-install').addEventListener('click', startInstall);
       $('btn-install-desk').addEventListener('click', startInstall);
+      $('btn-signout').addEventListener('click', signOutClick);
+      $('btn-signout-desk').addEventListener('click', signOutClick);
 
       init();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
