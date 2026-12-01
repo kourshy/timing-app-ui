@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#1805d1">
   <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,19 +23,20 @@
     @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-SemiBold.woff2") format("woff2"); font-weight: 500 700; font-style: normal; font-display: swap; }
     @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
     :root {
-      --bg: #f3f7fd;
+      /* رنگ‌ها همه از نیلیِ لوگو (#1805d1) گرفته شده‌اند: یک ته‌رنگ، تیرگی‌های مختلف */
+      --bg: #f4f3fd;
       --card: #ffffff;
-      --text: #0e1f3d;
-      --muted: #586b8a;
-      --faint: #98a8c1;
-      --line: #dde6f5;
-      --accent: #2563eb;
-      --accent-strong: #1d4ed8;
-      --accent-soft: #e6eefc;
+      --text: #110c3d;
+      --muted: #5d588a;
+      --faint: #9c98c1;
+      --line: #dfddf5;
+      --accent: #1805d1;
+      --accent-strong: #13039f;
+      --accent-soft: #e8e6fc;
       --danger: #d93025;
       --danger-soft: #fdecea;
       --radius: 16px;
-      --shadow: 0 1px 2px rgba(16, 42, 89, .05), 0 10px 28px -20px rgba(16, 42, 89, .25);
+      --shadow: 0 1px 2px rgba(17, 12, 61, .05), 0 10px 28px -20px rgba(17, 12, 61, .25);
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
@@ -84,14 +85,14 @@
     .topbar .brand h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* ---------- زبانه‌ها ---------- */
-    .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #e3ebf8; border-radius: 14px; }
+    .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #e5e3f8; border-radius: 14px; }
     .seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .seg button {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       height: 42px; border: none; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 600; font-size: 15px;
     }
     .seg button svg { display: none; }
-    .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(16, 42, 89, .14); }
+    .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(17, 12, 61, .14); }
 
     /* ---------- صفحه و پنل‌ها ---------- */
     .page { max-width: 640px; margin: 0 auto; padding: 12px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -107,7 +108,7 @@
     .field label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
     .field input {
       width: 100%; height: 46px; padding: 0 12px;
-      border: 1px solid var(--line); border-radius: 12px; background: #f8faff; font: inherit; color: var(--text);
+      border: 1px solid var(--line); border-radius: 12px; background: #f9f8ff; font: inherit; color: var(--text);
     }
     .field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: #fff; }
     .fixed { height: 46px; padding: 0 12px; border-radius: 12px; background: var(--accent-soft); color: var(--text); line-height: 46px; text-align: end; overflow-wrap: anywhere; font-weight: 600; }
@@ -130,7 +131,7 @@
     #date-sub { display: block; font-size: 13px; opacity: .85; }
 
     /* ---------- تقویم شمسی ---------- */
-    .calendar { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #f8faff; }
+    .calendar { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #f9f8ff; }
     .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     .cal-head b { font-size: 15px; }
     .cal-nav { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; border-radius: 10px; color: var(--text); }
@@ -148,7 +149,7 @@
     /* ---------- خلاصه ---------- */
     .summary {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin: 14px 0 12px; padding: 8px 14px; border-radius: 12px; background: #f8faff; font-size: 15px;
+      margin: 14px 0 12px; padding: 8px 14px; border-radius: 12px; background: #f9f8ff; font-size: 15px;
     }
     #sum-range.quiet { color: var(--muted); }
     #sum-dur { padding: 2px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -225,12 +226,12 @@
     .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .grid.busy { opacity: .5; pointer-events: none; }
     .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .kpi { padding: 12px 14px; border-radius: 12px; background: #f8faff; min-width: 0; }
+    .kpi { padding: 12px 14px; border-radius: 12px; background: #f9f8ff; min-width: 0; }
     .kpi b { display: block; font-size: 18px; line-height: 1.5; color: var(--accent-strong); overflow-wrap: anywhere; }
     .kpi span { font-size: 13px; color: var(--muted); }
     .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
     .chart-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
-    .mini-seg { display: flex; gap: 2px; padding: 2px; background: #eef3fb; border-radius: 8px; }
+    .mini-seg { display: flex; gap: 2px; padding: 2px; background: #efeefb; border-radius: 8px; }
     .mini-seg button { height: 26px; padding: 0 10px; border: none; border-radius: 6px; background: transparent; font-size: 12px; color: var(--muted); font-weight: 600; }
     .mini-seg button.on { background: #fff; color: var(--accent); }
     .chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -254,7 +255,7 @@
     .hbar { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
     .hbar.wide { grid-template-columns: 104px minmax(0, 1fr) auto; }
     .hbar-label { font-size: 14px; overflow-wrap: anywhere; }
-    .hbar-track { height: 14px; border-radius: 7px; background: #eef3fb; overflow: hidden; }
+    .hbar-track { height: 14px; border-radius: 7px; background: #efeefb; overflow: hidden; }
     .hbar-fill { height: 100%; min-width: 0; border-radius: 7px; background: var(--accent); }
     .hbar-val { min-width: 72px; font-size: 14px; font-weight: 600; text-align: end; }
     .line { display: block; width: 100%; height: auto; }
@@ -283,7 +284,7 @@
     .toast {
       position: fixed; z-index: 9; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%;
       max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 999px;
-      background: #0e1f3d; color: #fff; font-size: 14px;
+      background: #110c3d; color: #fff; font-size: 14px;
       opacity: 0; pointer-events: none; transform: translate(-50%, 16px);
       transition: opacity .2s, transform .2s;
     }
@@ -559,12 +560,13 @@
       var FRI = 5;        // نمایه‌ی جمعه
       var SVG_NS = 'http://www.w3.org/2000/svg';
 
-      /* ---------- آیکون اپ: ساعت سفید روی کاشی آبی ---------- */
-      var LOGO = '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8ef7"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>' +
-        '<rect width="128" height="128" rx="32" fill="url(#lg)"/>' +
-        '<circle cx="64" cy="64" r="35" fill="none" stroke="#fff" stroke-width="9"/>' +
-        '<path d="M64 41v23l16 10" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      /* ---------- آیکون اپ: «ti» سفید روی کاشیِ نیلی — همان brand/icon.svg؛ حروف مسیر هستند تا بدون فونت رسم شوند ---------- */
+      var LOGO = '<svg viewBox="0 0 165 165" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<rect width="165" height="165" rx="46.5" fill="#1805d1"/>' +
+        '<g fill="#fff">' +
+        '<path transform="translate(31.53 110.19) scale(0.04728 -0.04728)" d="M885 14Q822 -1 760.5 -7.5Q699 -14 651 -14Q549 -14 476.5 8.5Q404 31 362.0 80.0Q320 129 309.5 206.5Q299 284 322 395L414 858H133L162 1004H442L498 1280L682 1325L616 1004H1067L1038 858H588L494 389Q480 320 483.0 271.5Q486 223 507.0 192.0Q528 161 568.0 147.0Q608 133 670 133Q707 133 763.0 140.5Q819 148 885 164Z"/>' +
+        '<path transform="translate(84.77 110.19) scale(0.04728 -0.04728)" d="M543 1282Q543 1313 554.0 1339.0Q565 1365 584.5 1384.0Q604 1403 630.0 1414.0Q656 1425 686 1425Q715 1425 739.0 1414.5Q763 1404 780.5 1386.5Q798 1369 807.5 1345.0Q817 1321 817 1294Q817 1263 806.0 1237.0Q795 1211 775.5 1192.0Q756 1173 730.0 1162.0Q704 1151 674 1151Q645 1151 620.5 1161.5Q596 1172 579.0 1189.5Q562 1207 552.5 1231.0Q543 1255 543 1282ZM956 63Q887 25 810.5 3.5Q734 -18 647 -18Q576 -18 528.0 2.0Q480 22 454.5 65.5Q429 109 426.0 177.0Q423 245 442 342L510 678Q522 735 521.5 773.5Q521 812 511.0 835.0Q501 858 481.5 867.5Q462 877 436 877Q368 877 302.0 850.5Q236 824 168 786V940Q237 978 313.5 1000.0Q390 1022 477 1022Q548 1022 596.0 1002.0Q644 982 669.5 938.5Q695 895 698.0 827.0Q701 759 682 662L614 326Q603 268 603.0 230.0Q603 192 613.5 169.0Q624 146 643.0 136.5Q662 127 688 127Q756 127 822.0 153.5Q888 180 956 217Z"/>' +
+        '</g>' +
         '</svg>';
       /* ---------- تقویم جلالی (همان الگوریتم code.gs) ---------- */
       function div(a, b) { return Math.trunc(a / b); }
@@ -649,7 +651,7 @@
       var WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];      // شنبه … جمعه
       var START_BUCKETS = ['تا ۸', '۸ تا ۹', '۹ تا ۱۰', '۱۰ تا ۱۱', 'بعد از ۱۱'];
       var FA = '۰۱۲۳۴۵۶۷۸۹';
-      var COLORS = ['#2563eb', '#0ea5e9', '#7c3aed', '#0d9488', '#e11d48', '#d97706', '#64748b', '#65a30d'];
+      var COLORS = ['#1805d1', '#0ea5e9', '#16a34a', '#0d9488', '#e11d48', '#d97706', '#64748b', '#65a30d']; // اولی رنگِ برند؛ بنفش کنار گذاشته شد تا شبیه آن نشود
 
       function $(id) { return document.getElementById(id); }
       function fa(value) { return String(value).replace(/\d/g, function (d) { return FA[d]; }); }
